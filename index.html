@@ -1,0 +1,3172 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>طلاقة — Fluency Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Tailwind theme customization for Talaqah Fluency Studio
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              600: '#2563EB',
+              700: '#1D4ED8',
+              800: '#1E40AF',
+              900: '#0F294A'
+            },
+            tealaccent: {
+              50: '#F0FDFA',
+              600: '#0D9488',
+              700: '#0F766E'
+            },
+            amberaccent: {
+              50: '#FFFBEB',
+              600: '#D97706',
+              700: '#B45309'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Cairo', 'Inter', sans-serif;
+      background-color: #F4F7FB;
+      color: #0F172A;
+    }
+    .en-text {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: 'Inter', sans-serif;
+    }
+    .vocab-chip {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-family: 'Inter', sans-serif;
+      display: inline-block;
+      padding: 1px 6px;
+      margin: 0 1px;
+      border-radius: 6px;
+      background-color: rgba(37, 99, 235, 0.09);
+      color: #0F294A;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.18s ease, transform 0.12s ease;
+    }
+    .vocab-chip:hover {
+      background-color: rgba(15, 118, 110, 0.18);
+      transform: translateY(-1px);
+    }
+    .vocab-chip.selected {
+      background-color: #0F766E;
+      color: #FFFFFF;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #EEF2F6;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-blue-600 selection:text-white">
+
+  <div id="toastBanner" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden transition-all duration-300">
+    <div id="toastInner" class="flex items-center gap-2.5 px-5 py-3 rounded-2xl shadow-lg border text-sm font-semibold bg-slate-900 text-white border-slate-700">
+      <span id="toastIcon">✨</span>
+      <span id="toastMessage">تم الحفظ</span>
+    </div>
+  </div>
+
+  <div id="shareAccessModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-5 sm:p-6 border border-slate-200 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+        <div>
+          <span class="inline-block text-xs font-bold bg-brand-50 text-brand-700 px-3 py-1 rounded-full">فتح ومشاركة التطبيق</span>
+          <h3 class="text-lg font-extrabold text-brand-900 mt-1.5">كيف تفتح التطبيق وتشاركه مع غيرك؟</h3>
+        </div>
+        <button id="closeShareModalBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">✕ إغلاق</button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+        <div class="p-3.5 rounded-2xl bg-brand-50/80 border border-blue-200/80">
+          <div class="font-extrabold text-brand-900 mb-1">1. المعاينة الحية داخل المنصة:</div>
+          <p>اضغط على زر <strong>Preview</strong> في المحرر لعرض التطبيق وتشغيله مباشرة في نافذة المعاينة.</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-tealaccent-50/80 border border-teal-200/80">
+          <div class="font-extrabold text-tealaccent-700 mb-1">2. تنزيل ملف index.html أو نسخ الكود للمشاركة:</div>
+          <p>يمكنك تنزيل ملف <span class="en-text">index.html</span> مباشرة على جهازك لفتحه في أي متصفح أو رفعه على استضافة ويب لمشاركته برابط، أو نسخ كامل كود التطبيق بنقرة واحدة.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+        <button id="modalCopyCodeBtn" type="button" class="px-4 py-2.5 rounded-2xl border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-bold transition">
+          📋 نسخ كود التطبيق
+        </button>
+        <button id="modalDownloadHtmlBtn" type="button" class="px-5 py-2.5 rounded-2xl bg-brand-900 hover:bg-brand-800 text-white text-xs sm:text-sm font-bold transition shadow-sm">
+          ⬇️ تنزيل ملف index.html
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-900 via-brand-700 to-tealaccent-600 flex items-center justify-center text-white font-extrabold text-xl shadow-md">
+          T
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold text-brand-900 tracking-tight">طلاقة <span class="en-text text-sm font-semibold text-tealaccent-700 bg-tealaccent-50 px-2 py-0.5 rounded-full">Fluency Studio</span></h1>
+          </div>
+          <p class="text-xs text-slate-500">تعلّم الإنجليزية من الصفر حتى الطلاقة + خارطة بناء ونشر التطبيقات</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1.5 sm:gap-2 bg-slate-100 p-1.5 rounded-2xl w-full sm:w-auto justify-center overflow-x-auto" aria-label="الأقسام الرئيسية">
+        <button data-main-tab="learning" class="main-tab-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-brand-900 text-white shadow-sm whitespace-nowrap">
+          🎓 مسار التعلّم التفاعلي
+        </button>
+        <button data-main-tab="dictionary" class="main-tab-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-brand-900 hover:bg-white/70 whitespace-nowrap">
+          📚 قاموس 1000 كلمة
+        </button>
+        <button data-main-tab="aiagent" class="main-tab-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-brand-900 hover:bg-white/70 whitespace-nowrap">
+          🤖 وكيل الذكاء الاصطناعي
+        </button>
+        <button data-main-tab="roadmap" class="main-tab-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-brand-900 hover:bg-white/70 whitespace-nowrap">
+          🚀 بناء ونشر التطبيق (Store)
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="flex items-center gap-1.5 bg-amberaccent-50 border border-amber-200 text-amberaccent-700 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold" title="سلسلة الأيام المتتالية">
+          <span>🔥</span>
+          <span id="headerStreak">1</span>
+          <span class="hidden md:inline text-xs font-semibold">يوم</span>
+        </div>
+        <div class="flex items-center gap-1.5 bg-brand-50 border border-blue-200 text-brand-900 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold" title="نقاط الخبرة">
+          <span>⚡</span>
+          <span id="headerXP">0</span>
+          <span class="text-xs font-semibold text-brand-700">XP</span>
+        </div>
+        <button id="resetProgressBtn" type="button" class="p-2 rounded-xl border border-slate-200 text-slate-500 hover:text-rose-600 hover:border-rose-200 hover:bg-rose-50 transition text-xs font-semibold" title="إعادة ضبط التقدم">
+          ↺ إعادة ضبط
+        </button>
+        <button id="openShareModalBtn" type="button" class="px-3 py-2 rounded-xl bg-tealaccent-700 hover:bg-tealaccent-600 text-white transition text-xs font-bold shadow-2xs whitespace-nowrap" title="فتح ومشاركة التطبيق">
+          ↗ فتح / مشاركة
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- شريط التقدم العام والوصول السريع المحدّث -->
+    <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-extrabold text-brand-900">وصول سريع:</span>
+          <button type="button" data-quick-jump="learning:speaking" class="px-3 py-1.5 rounded-xl bg-brand-50 text-brand-800 hover:bg-brand-100 font-bold transition">🎙️ المحادثة</button>
+          <button type="button" data-quick-jump="learning:writing" class="px-3 py-1.5 rounded-xl bg-tealaccent-50 text-tealaccent-700 hover:bg-teal-100 font-bold transition">✍️ الكتابة</button>
+          <button type="button" data-quick-jump="learning:reading" class="px-3 py-1.5 rounded-xl bg-amberaccent-50 text-amberaccent-700 hover:bg-amber-100 font-bold transition">📖 القراءة</button>
+          <button type="button" data-quick-jump="dictionary" class="px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-100 font-bold transition">📚 قاموس 1000 كلمة</button>
+          <button type="button" data-quick-jump="aiagent" class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-bold transition">🤖 الوكيل الذكي</button>
+          <button type="button" data-quick-jump="roadmap" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 hover:bg-slate-200 font-bold transition">🚀 النشر والحزمة الأصلية</button>
+        </div>
+        <button type="button" id="quickDownloadBtn" class="px-3.5 py-1.5 rounded-xl bg-brand-900 text-white hover:bg-brand-800 font-bold transition shadow-2xs">
+          ⬇️ حفظ نسخة HTML
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+        <span class="font-bold text-slate-600">📈 التقدم الإجمالي عبر المحادثة والكتابة والقراءة:</span>
+        <span id="overallProgressLabel" class="font-extrabold text-brand-900">0% مكتمل</span>
+      </div>
+      <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+        <div id="overallProgressBar" class="h-full rounded-full bg-gradient-to-r from-brand-700 via-tealaccent-600 to-emerald-500 transition-all duration-500" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <section id="learningSection" class="space-y-6">
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-5 bg-gradient-to-br from-brand-900 via-brand-800 to-tealaccent-700 text-white rounded-3xl p-5 sm:p-6 shadow-md flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full">المستوى الحالي</span>
+              <span id="stageBadge" class="text-xs font-bold bg-emerald-400/20 text-emerald-200 border border-emerald-300/30 px-3 py-1 rounded-full">من الصفر إلى الطلاقة</span>
+            </div>
+            <h2 id="currentLevelTitle" class="text-2xl font-extrabold mb-1">المستوى المبتدئ (Beginner)</h2>
+            <p id="currentLevelDesc" class="text-xs sm:text-sm text-blue-100 leading-relaxed">بناء الجمل الأساسية، التعريف بالنفس، الأزمنة، والردود اليومية بثقة.</p>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-white/15">
+            <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+              <span>مؤشر الإتقان والانتقال للمرحلة التالية</span>
+              <span id="masteryPercentText">0%</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-white/15 overflow-hidden">
+              <div id="masteryProgressBar" class="h-full rounded-full bg-gradient-to-r from-amber-300 via-emerald-300 to-teal-200 transition-all duration-500" style="width: 0%"></div>
+            </div>
+            <p id="nextMilestoneText" class="text-[11px] text-blue-100/90 mt-2">أكمل الأنشطة والتمارين لرفع نسبة الإتقان والانتقال بسلاسة.</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between hover:border-blue-300 transition">
+            <div class="flex items-center justify-between">
+              <span class="w-10 h-10 rounded-2xl bg-brand-50 text-brand-700 flex items-center justify-center text-lg font-bold">🎙️</span>
+              <span id="speakingCountBadge" class="text-xs font-bold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full">0 / 12</span>
+            </div>
+            <div class="my-3">
+              <h3 class="text-sm font-extrabold text-slate-800">المحادثة التفاعلية</h3>
+              <p class="text-xs text-slate-500 mt-0.5">سيناريوهات ونطق صوتي وفوري</p>
+            </div>
+            <div>
+              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div id="speakingBar" class="h-full bg-brand-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between hover:border-teal-300 transition">
+            <div class="flex items-center justify-between">
+              <span class="w-10 h-10 rounded-2xl bg-tealaccent-50 text-tealaccent-700 flex items-center justify-center text-lg font-bold">✍️</span>
+              <span id="writingCountBadge" class="text-xs font-bold text-tealaccent-700 bg-tealaccent-50 px-2.5 py-1 rounded-full">0 / 12</span>
+            </div>
+            <div class="my-3">
+              <h3 class="text-sm font-extrabold text-slate-800">استوديو الكتابة</h3>
+              <p class="text-xs text-slate-500 mt-0.5">تحليل قواعد وترقيم وصياغة محسّنة</p>
+            </div>
+            <div>
+              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div id="writingBar" class="h-full bg-tealaccent-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between hover:border-amber-300 transition">
+            <div class="flex items-center justify-between">
+              <span class="w-10 h-10 rounded-2xl bg-amberaccent-50 text-amberaccent-700 flex items-center justify-center text-lg font-bold">📖</span>
+              <span id="readingCountBadge" class="text-xs font-bold text-amberaccent-700 bg-amberaccent-50 px-2.5 py-1 rounded-full">0 / 9</span>
+            </div>
+            <div class="my-3">
+              <h3 class="text-sm font-extrabold text-slate-800">مختبر القراءة</h3>
+              <p class="text-xs text-slate-500 mt-0.5">نصوص متدرجة وترجمة فورية وأسئلة</p>
+            </div>
+            <div>
+              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div id="readingBar" class="h-full bg-amberaccent-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-slate-500 ml-1">المرحلة الدراسية:</span>
+          <button data-level="beginner" class="level-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold border transition bg-brand-900 text-white border-brand-900 shadow-sm">
+            🌱 المبتدئ (A1–A2)
+          </button>
+          <button data-level="intermediate" class="level-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold border transition bg-white text-slate-700 border-slate-200 hover:border-teal-400">
+            🌿 المتوسط (B1–B2)
+          </button>
+          <button data-level="advanced" class="level-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold border transition bg-white text-slate-700 border-slate-200 hover:border-amber-400">
+            🌳 المتقدم (C1–الطلاقة)
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl overflow-x-auto">
+          <button data-skill="speaking" class="skill-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-brand-900 shadow-sm whitespace-nowrap">
+            🎙️ المحادثة
+          </button>
+          <button data-skill="writing" class="skill-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-brand-900 whitespace-nowrap">
+            ✍️ الكتابة
+          </button>
+          <button data-skill="reading" class="skill-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-brand-900 whitespace-nowrap">
+            📖 القراءة
+          </button>
+        </div>
+      </div>
+
+      <div id="speakingPanel" class="skill-panel grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-4 bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-3 h-fit">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-brand-900">سيناريوهات المحادثة</h3>
+            <span id="speakingLevelLabel" class="text-xs font-bold text-brand-700 bg-brand-50 px-2.5 py-1 rounded-full">المبتدئ</span>
+          </div>
+          <p class="text-xs text-slate-500">اختر موقفاً واقعياً، استمع للعبارات صوتياً، وجرّب الرد لاكتساب طلاقة طبيعية.</p>
+          <div id="scenarioList" class="space-y-2.5 pt-1"></div>
+
+          <div class="pt-3 border-t border-slate-100">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-1.5">
+              <span>🔊 سرعة النطق الصوتي (TTS)</span>
+              <span id="speechRateValue" class="text-brand-700">0.95x</span>
+            </div>
+            <input id="speechRateSlider" type="range" min="0.7" max="1.25" step="0.05" value="0.95" class="w-full accent-brand-700 cursor-pointer" />
+            <div id="ttsStatusNote" class="text-[11px] text-slate-400 mt-1">يدعم Web Speech API مع محاكاة صوتية فورية عند الحاجة.</div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between space-y-5">
+          <div>
+            <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span id="scenarioTag" class="text-xs font-bold bg-tealaccent-50 text-tealaccent-700 px-2.5 py-1 rounded-full">موقف يومي</span>
+                  <span id="scenarioCompletedPill" class="hidden text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full">✓ مكتمل</span>
+                </div>
+                <h3 id="scenarioTitle" class="text-lg sm:text-xl font-extrabold text-brand-900 mt-2">عنوان السيناريو</h3>
+                <p id="scenarioContext" class="text-xs sm:text-sm text-slate-600 mt-1">وصف السياق والهدف من الحوار.</p>
+              </div>
+              <button id="restartScenarioBtn" type="button" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition">
+                🔄 إعادة الحوار
+              </button>
+            </div>
+
+            <div id="chatMessages" class="mt-4 space-y-3 max-h-[360px] overflow-y-auto custom-scroll p-3 rounded-2xl bg-slate-50/80 border border-slate-100"></div>
+          </div>
+
+          <div id="speakingFeedbackBox" class="hidden rounded-2xl p-4 border text-xs sm:text-sm space-y-1.5"></div>
+
+          <div class="space-y-3 pt-2 border-t border-slate-100">
+            <div class="text-xs font-bold text-slate-600">اختر رداً مناسباً أو اكتب ردك الخاص بالإنجليزية:</div>
+            <div id="replyChoices" class="grid grid-cols-1 gap-2"></div>
+
+            <div class="flex flex-col sm:flex-row gap-2 pt-1">
+              <input id="customReplyInput" type="text" dir="ltr" placeholder="Type your own English reply here..." class="en-text flex-1 px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-blue-100 outline-none text-sm" />
+              <button id="sendCustomReplyBtn" type="button" class="px-5 py-2.5 rounded-2xl bg-brand-900 hover:bg-brand-800 text-white text-xs sm:text-sm font-bold transition shadow-sm whitespace-nowrap">
+                إرسال وتقييم الرد ➤
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="writingPanel" class="skill-panel hidden grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-4 bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-3 h-fit">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-brand-900">مطالبات الكتابة</h3>
+            <span id="writingLevelLabel" class="text-xs font-bold text-tealaccent-700 bg-tealaccent-50 px-2.5 py-1 rounded-full">المبتدئ</span>
+          </div>
+          <p class="text-xs text-slate-500">تدرّج من بناء الجمل البسيطة إلى الفقرات المترابطة والكتابة الاحترافية المدعّمة بالتحوط.</p>
+          <div id="writingPromptList" class="space-y-2.5 pt-1"></div>
+
+          <div class="p-3.5 rounded-2xl bg-amberaccent-50 border border-amber-200/80 text-xs text-slate-700 space-y-1.5">
+            <div class="font-extrabold text-amberaccent-700">💡 مفاتيح جودة الكتابة:</div>
+            <ul id="writingTipsList" class="list-disc list-inside space-y-1 text-[11px] leading-relaxed"></ul>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="writingPromptBadge" class="text-xs font-bold bg-brand-50 text-brand-700 px-2.5 py-1 rounded-full">بناء جملة</span>
+                <span id="writingCompletedPill" class="hidden text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full">✓ تم التحليل وحفظ التقدم</span>
+              </div>
+              <h3 id="writingPromptTitle" class="text-lg sm:text-xl font-extrabold text-brand-900 mt-2">عنوان المهمة الكتابية</h3>
+              <p id="writingPromptInstruction" class="text-xs sm:text-sm text-slate-600 mt-1">تعليمات الكتابة التفصيلية.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="insertStarterBtn" type="button" class="px-3 py-2 rounded-xl border border-blue-200 bg-blue-50/70 text-brand-800 hover:bg-blue-100 text-xs font-bold transition">
+                + إدراج بداية مقترحة
+              </button>
+              <button id="clearWritingBtn" type="button" class="px-3 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold transition">
+                مسح
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-xs font-bold text-slate-500 mb-2">مفردات وعبارات مساعدة (انقر لإضافتها للنص):</div>
+            <div id="suggestedKeywords" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div>
+            <textarea id="writingEditor" rows="6" dir="ltr" placeholder="Write your English sentences or paragraph here..." class="en-text w-full p-4 rounded-2xl border border-slate-300 focus:border-tealaccent-600 focus:ring-2 focus:ring-teal-100 outline-none text-sm sm:text-base leading-relaxed resize-y"></textarea>
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 mt-2">
+              <div class="flex items-center gap-4">
+                <span>عدد الكلمات: <strong id="wordCountDisplay" class="text-slate-800">0</strong></span>
+                <span>عدد الجمل: <strong id="sentenceCountDisplay" class="text-slate-800">0</strong></span>
+              </div>
+              <button id="analyzeWritingBtn" type="button" class="px-6 py-2.5 rounded-2xl bg-tealaccent-700 hover:bg-tealaccent-600 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                🔍 تحليل وتصحيح فوري
+              </button>
+            </div>
+          </div>
+
+          <div id="writingAnalysisResult" class="hidden space-y-4 pt-3 border-t border-slate-100">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/70">
+              <div>
+                <div class="text-xs font-bold text-slate-500">تقييم الصياغة والوضوح</div>
+                <div id="writingScoreText" class="text-base font-extrabold text-brand-900 mt-0.5">85 / 100</div>
+              </div>
+              <button id="listenImprovedBtn" type="button" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:border-brand-400 text-xs font-bold text-brand-900 transition">
+                🔊 استمع للنسخة المحسّنة
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 rounded-2xl bg-amberaccent-50/70 border border-amber-200/80 space-y-2">
+                <h4 class="text-xs font-extrabold text-amberaccent-700">📋 ملاحظات القواعد والترقيم والأسلوب</h4>
+                <ul id="writingFeedbackList" class="space-y-1.5 text-xs text-slate-700 list-disc list-inside leading-relaxed"></ul>
+              </div>
+
+              <div class="p-4 rounded-2xl bg-tealaccent-50/70 border border-teal-200/80 space-y-2">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-xs font-extrabold text-tealaccent-700">✨ نسخة محسّنة مقترحة</h4>
+                  <button id="copyImprovedBtn" type="button" class="text-[11px] font-bold text-tealaccent-700 hover:underline">نسخ</button>
+                </div>
+                <p id="improvedVersionText" dir="ltr" class="en-text text-xs sm:text-sm font-medium text-slate-900 bg-white p-3 rounded-xl border border-teal-100 leading-relaxed"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="readingPanel" class="skill-panel hidden grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-4 bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-3 h-fit">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-brand-900">نصوص القراءة المتدرجة</h3>
+            <span id="readingLevelLabel" class="text-xs font-bold text-amberaccent-700 bg-amberaccent-50 px-2.5 py-1 rounded-full">المبتدئ</span>
+          </div>
+          <p class="text-xs text-slate-500">انقر على أي كلمة مُبرزة داخل النص لعرض ترجمتها ومعناها فوراً، ثم أجب عن أسئلة الفهم.</p>
+          <div id="readingPassageList" class="space-y-2.5 pt-1"></div>
+
+          <div id="selectedVocabCard" class="p-4 rounded-2xl bg-brand-50/80 border border-blue-200/80 space-y-1.5">
+            <div class="text-[11px] font-bold text-brand-700">قاموس النص التفاعلي (انقر على كلمة في النص)</div>
+            <div id="vocabWordTitle" class="en-text text-lg font-extrabold text-brand-900">confidence</div>
+            <div id="vocabWordMeaning" class="text-sm font-bold text-tealaccent-700">الثقة بالنفس</div>
+            <p id="vocabWordExample" dir="ltr" class="en-text text-xs text-slate-600 bg-white p-2.5 rounded-xl border border-blue-100">Daily practice builds speaking confidence.</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-6">
+          <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="readingTypeBadge" class="text-xs font-bold bg-amberaccent-50 text-amberaccent-700 px-2.5 py-1 rounded-full">قراءة أساسية</span>
+                <span id="readingCompletedPill" class="hidden text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1 rounded-full">✓ مكتمل</span>
+              </div>
+              <h3 id="readingTitle" class="text-lg sm:text-xl font-extrabold text-brand-900 mt-2">عنوان النص</h3>
+              <p id="readingSubtitle" class="text-xs text-slate-500 mt-0.5">الفكرة المحورية ومهارة الفهم المستهدفة</p>
+            </div>
+            <button id="listenPassageBtn" type="button" class="px-4 py-2 rounded-2xl bg-brand-900 hover:bg-brand-800 text-white text-xs font-bold transition shadow-sm">
+              🔊 استماع للنص كاملاً
+            </button>
+          </div>
+
+          <div id="interactivePassageBox" class="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 text-base sm:text-lg leading-[2.1] text-slate-800"></div>
+
+          <div class="rounded-2xl border border-slate-200/80 overflow-hidden">
+            <button id="toggleArabicSummaryBtn" type="button" class="w-full flex items-center justify-between px-4 py-3 bg-slate-50 hover:bg-slate-100 text-xs sm:text-sm font-bold text-slate-700 transition">
+              <span>🌐 عرض / إخفاء الترجمة والملخص العربي للنص</span>
+              <span id="summaryArrow">▼</span>
+            </button>
+            <div id="arabicSummaryContent" class="hidden p-4 bg-white text-xs sm:text-sm text-slate-700 leading-relaxed border-t border-slate-100"></div>
+          </div>
+
+          <div class="space-y-4">
+            <h4 class="text-base font-extrabold text-brand-900">أسئلة الفهم والاستنتاج</h4>
+            <div id="readingQuestionsContainer" class="space-y-4"></div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div id="readingScoreBanner" class="text-xs sm:text-sm font-bold text-slate-600"></div>
+              <button id="checkReadingAnswersBtn" type="button" class="px-6 py-2.5 rounded-2xl bg-brand-900 hover:bg-brand-800 text-white text-xs sm:text-sm font-bold transition shadow-sm">
+                ✓ التحقق من إجابات القراءة
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="dictionarySection" class="hidden space-y-6">
+      <div class="bg-gradient-to-br from-brand-900 via-brand-800 to-tealaccent-700 text-white rounded-3xl p-5 sm:p-6 shadow-md">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="space-y-1.5 max-w-2xl">
+            <span class="inline-block text-xs font-bold bg-white/15 px-3 py-1 rounded-full">قاموس تفاعلي فوري • 1,000 كلمة شائعة</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold">قاموس أكثر 1000 كلمة إنجليزية شيوعاً</h2>
+            <p class="text-xs sm:text-sm text-blue-100 leading-relaxed">
+              ابحث فوراً بالإنجليزية أو العربية، صفِّ حسب النطاق أو المستوى، واستمع للنطق الصوتي لأي كلمة بنقرة واحدة لتسريع بناء حصيلتك اللغوية.
+            </p>
+          </div>
+          <div class="bg-white/10 backdrop-blur rounded-2xl p-4 min-w-[210px] border border-white/15">
+            <div class="text-xs font-bold text-blue-100">الكلمات المعروضة حالياً</div>
+            <div id="dictMatchCount" class="text-2xl font-extrabold text-white mt-1">1,000 / 1,000</div>
+            <div id="dictActiveFilterHint" class="text-[11px] text-emerald-200 mt-1">جميع الكلمات الشائعة (1–1000)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="md:col-span-6">
+            <label for="dictSearchInput" class="block text-xs font-extrabold text-slate-700 mb-1">بحث فوري (إنجليزي أو عربي)</label>
+            <input id="dictSearchInput" type="text" placeholder="اكتب كلمة مثل: confidence, travel, قرار, يطور..." class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-blue-100 outline-none text-xs sm:text-sm" />
+          </div>
+          <div class="md:col-span-4">
+            <label for="dictRangeSelect" class="block text-xs font-extrabold text-slate-700 mb-1">نطاق الترتيب</label>
+            <select id="dictRangeSelect" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 outline-none focus:border-brand-600">
+              <option value="all">الكل (1 – 1000)</option>
+              <option value="1-250">الأساسيات العليا (1 – 250)</option>
+              <option value="251-500">المفردات اليومية (251 – 500)</option>
+              <option value="501-750">التوسع والتواصل (501 – 750)</option>
+              <option value="751-1000">المفردات المتقدمة (751 – 1000)</option>
+            </select>
+          </div>
+          <div class="md:col-span-2 flex items-end">
+            <button id="dictResetBtn" type="button" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 hover:bg-slate-50 text-xs font-bold text-slate-700 transition">
+              ↺ مسح الفلاتر
+            </button>
+          </div>
+        </div>
+
+        <div id="dictTableWrapper" class="overflow-x-auto custom-scroll border border-slate-200/80 rounded-2xl">
+          <table class="w-full text-right border-collapse text-xs sm:text-sm">
+            <thead class="bg-brand-900 text-white sticky top-0 z-10">
+              <tr>
+                <th class="py-3 px-3 font-bold w-16 text-center">#</th>
+                <th class="py-3 px-4 font-bold text-left" dir="ltr">English Word</th>
+                <th class="py-3 px-4 font-bold">المعنى بالعربية</th>
+                <th class="py-3 px-3 font-bold w-24 text-center">النطق</th>
+              </tr>
+            </thead>
+            <tbody id="dictTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+
+        <div id="dictEmptyState" class="hidden text-center py-8 text-xs sm:text-sm font-bold text-slate-500">
+          لا توجد كلمات مطابقة للبحث الحالي. جرّب كلمة أخرى أو امسح الفلاتر.
+        </div>
+      </div>
+    </section>
+
+    <section id="aiAgentSection" class="hidden space-y-6">
+      <div class="bg-gradient-to-br from-brand-900 via-brand-800 to-tealaccent-700 text-white rounded-3xl p-5 sm:p-6 shadow-md">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div class="space-y-1.5 max-w-2xl">
+            <span class="inline-block text-xs font-bold bg-white/15 px-3 py-1 rounded-full">وكيل ذكاء اصطناعي تعليمي • Gemini Tutor Agent</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold">مدربك الذكي للمحادثة والكتابة وشرح القواعد</h2>
+            <p class="text-xs sm:text-sm text-blue-100 leading-relaxed">
+              اسأل الوكيل عن أي قاعدة، أو اطلب حواراً في موقف معين، أو أرسل جملة إنجليزية ليصححها ويقدم بديلاً طبيعياً مع شرح عربي واضح ومختصر.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="aiPresetGrammarBtn" type="button" class="px-3.5 py-2 rounded-2xl bg-white/15 hover:bg-white/25 text-xs font-bold transition">
+              📘 شرح قاعدة حسب المستوى
+            </button>
+            <button id="aiPresetRoleplayBtn" type="button" class="px-3.5 py-2 rounded-2xl bg-white/15 hover:bg-white/25 text-xs font-bold transition">
+              💬 بدء حوار تدريبي
+            </button>
+            <button id="aiClearChatBtn" type="button" class="px-3.5 py-2 rounded-2xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-200/30 text-xs font-bold transition">
+              مسح السجل
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-4 bg-white rounded-3xl p-5 border border-slate-200/80 shadow-sm space-y-4 h-fit">
+          <div>
+            <label for="aiModeSelect" class="block text-xs font-extrabold text-slate-700 mb-1.5">نمط عمل الوكيل الذكي</label>
+            <select id="aiModeSelect" class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 outline-none focus:border-brand-600">
+              <option value="coach">مدرب شامل (تصحيح + شرح + مثال)</option>
+              <option value="conversation">شريك محادثة وتصحيح فوري</option>
+              <option value="grammar">مبسّط قواعد ومقارنات دقيقة</option>
+            </select>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-extrabold text-slate-700">قوالب سريعة للتجربة:</div>
+            <button type="button" data-ai-prompt="صحح الجملة التالية واكتب صياغة طبيعية مع السبب: I am learning English and I have no confidence when speaking." class="w-full text-right p-3 rounded-2xl border border-slate-200 hover:border-brand-500 bg-slate-50/70 text-xs font-semibold text-slate-700 transition">
+              ✍️ تصحيح جملة حول الثقة عند التحدث
+            </button>
+            <button type="button" data-ai-prompt="أعطني 4 جمل عملية للمستوى المتوسط حول استخدام although و would مع ترجمة وشرح قصير." class="w-full text-right p-3 rounded-2xl border border-slate-200 hover:border-brand-500 bg-slate-50/70 text-xs font-semibold text-slate-700 transition">
+              🧩 أمثلة عملية على although و would
+            </button>
+            <button type="button" data-ai-prompt="ابدأ معي محادثة قصيرة باللغة الإنجليزية عن مقابلة عمل أو سفر، ثم انتظر ردي لتصحيحه." class="w-full text-right p-3 rounded-2xl border border-slate-200 hover:border-brand-500 bg-slate-50/70 text-xs font-semibold text-slate-700 transition">
+              🎙️ محادثة تفاعلية مع تصحيح ردي
+            </button>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-brand-50/80 border border-blue-200/80 text-[11px] text-slate-600 leading-relaxed">
+            <strong>ملاحظة تقنية:</strong> يضبط الوكيل مستوى الشرح تلقائياً وفق مرحلتك الحالية (<span id="aiCurrentLevelHint" class="font-bold text-brand-900">المبتدئ</span>)، ويستخدم آلية إعادة المحاولة عند ضغط الشبكة.
+          </div>
+        </div>
+
+        <div class="lg:col-span-8 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between space-y-4">
+          <div id="aiChatMessages" class="space-y-3 max-h-[420px] overflow-y-auto custom-scroll p-3.5 rounded-2xl bg-slate-50/80 border border-slate-100 min-h-[260px]"></div>
+
+          <div id="aiLoadingIndicator" class="hidden items-center gap-2 text-xs font-bold text-brand-700 px-2">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-brand-600 animate-ping"></span>
+            <span>الوكيل الذكي يقوم بصياغة الرد والتحليل...</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-slate-100">
+            <input id="aiPromptInput" type="text" placeholder="اكتب سؤالك أو جملة إنجليزية لتصحيحها..." class="flex-1 px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-blue-100 outline-none text-xs sm:text-sm" />
+            <button id="aiSendBtn" type="button" class="px-5 py-2.5 rounded-2xl bg-brand-900 hover:bg-brand-800 text-white text-xs sm:text-sm font-bold transition shadow-sm whitespace-nowrap">
+              إرسال للوكيل 🤖
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="roadmapSection" class="hidden space-y-6">
+      <div class="bg-gradient-to-br from-brand-900 via-brand-800 to-slate-900 text-white rounded-3xl p-6 sm:p-7 shadow-md">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div class="space-y-2 max-w-2xl">
+            <span class="inline-block text-xs font-bold bg-white/15 px-3 py-1 rounded-full">دليل عملي من الفكرة إلى المتاجر</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold">خارطة بناء التطبيق ونشره على App Store و Google Play</h2>
+            <p class="text-xs sm:text-sm text-blue-100 leading-relaxed">
+              خطوات عملية متكاملة تشمل التخطيط وتصميم واجهة المستخدم <span class="en-text">UI/UX</span>، والبرمجة والمزايا التفاعلية، والاختبار، وحسابات المطورين، وسياسة الخصوصية، وصولاً إلى المراجعة والنشر الرسمي.
+            </p>
+          </div>
+          <div class="bg-white/10 backdrop-blur rounded-2xl p-4 min-w-[230px] border border-white/15">
+            <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+              <span>إنجاز قائمة التحقق</span>
+              <span id="roadmapPercentText">0%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-white/15 overflow-hidden">
+              <div id="roadmapProgressBar" class="h-full bg-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div id="roadmapCountText" class="text-[11px] text-blue-100 mt-2">0 من 14 خطوة مكتملة</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="roadmapPhasesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <span class="inline-block text-xs font-bold bg-brand-50 text-brand-700 px-3 py-1 rounded-full">تحويل الحزمة الأصلية • Capacitor Native Bridge</span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-brand-900 mt-2">توليد ملفات وأوامر تحويل التطبيق إلى iOS و Android</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">أدخل معرّف الحزمة واسم التطبيق لتوليد أوامر الطرفية وملف <span class="en-text">capacitor.config.json</span> الجاهزين للتغليف والبناء في Xcode و Android Studio.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="nativeAppIdInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">معرّف الحزمة (<span class="en-text">App ID / Bundle ID</span>)</label>
+            <input id="nativeAppIdInput" type="text" dir="ltr" value="com.talaqah.fluency" class="en-text w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-blue-100 outline-none text-sm" />
+          </div>
+          <div>
+            <label for="nativeAppNameInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">اسم التطبيق على المتجر (<span class="en-text">App Name</span>)</label>
+            <input id="nativeAppNameInput" type="text" value="طلاقة - Talaqah" class="w-full px-4 py-2.5 rounded-2xl border border-slate-300 focus:border-brand-600 focus:ring-2 focus:ring-blue-100 outline-none text-sm font-semibold" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="rounded-2xl bg-slate-900 text-slate-100 p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-emerald-300">أوامر التهيئة وبناء iOS و Android</span>
+              <button id="copyNativeCmdBtn" type="button" class="px-3 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold text-white transition">نسخ الأوامر</button>
+            </div>
+            <pre id="nativeCommandsOutput" dir="ltr" class="en-text text-xs leading-relaxed overflow-x-auto custom-scroll text-emerald-100"></pre>
+          </div>
+
+          <div class="rounded-2xl bg-slate-900 text-slate-100 p-4 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="en-text text-xs font-bold text-sky-300">capacitor.config.json</span>
+              <button id="copyCapConfigBtn" type="button" class="px-3 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold text-white transition">نسخ JSON</button>
+            </div>
+            <pre id="capConfigOutput" dir="ltr" class="en-text text-xs leading-relaxed overflow-x-auto custom-scroll text-sky-100"></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <span class="inline-block text-xs font-bold bg-tealaccent-50 text-tealaccent-700 px-3 py-1 rounded-full">دليل التشغيل والإجراءات اللاحقة</span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-brand-900 mt-2">الفحص، التحديث، دخول المستخدم، الدروس، التقدم، والدفع والاشتراك</h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">مرجع عملي لتشغيل التطبيق في الإنتاج وإدارة دورة حياته بعد الرفع على المتاجر.</p>
+          </div>
+          <div id="opsSubTabs" class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1.5 rounded-2xl">
+            <button type="button" data-ops-tab="qa" class="ops-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-900 text-white">1. الفحص (QA)</button>
+            <button type="button" data-ops-tab="updates" class="ops-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-brand-900">2. التحديث (Updates)</button>
+            <button type="button" data-ops-tab="auth_lessons" class="ops-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-brand-900">3. الدخول والدروس والتقدم</button>
+            <button type="button" data-ops-tab="billing" class="ops-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-brand-900">4. الدفع والاشتراك</button>
+          </div>
+        </div>
+
+        <div id="opsPanelBody" class="space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200/80 py-4 px-4 sm:px-6 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>منصة <strong class="text-brand-900">طلاقة</strong> لتعلّم اللغة الإنجليزية من الصفر حتى الطلاقة</span>
+      <span>يتم حفظ تقدمك واختياراتك تلقائياً على متصفحك (<span class="en-text">localStorage</span>)</span>
+    </div>
+  </footer>
+
+  <script>
+    const LEVELS_META = {
+      beginner: {
+        title: 'المستوى المبتدئ (Beginner)',
+        badge: 'المرحلة 1 • الأساسيات (محدّث)',
+        desc: 'بناء الجمل البسيطة، التحيات والتعريف بالنفس، الأزمنة الأساسية، والردود اليومية السريعة بثقة.'
+      },
+      intermediate: {
+        title: 'المستوى المتوسط (Intermediate)',
+        badge: 'المرحلة 2 • الترابط والطلاقة (محدّث)',
+        desc: 'المضارع التام، الجمل الشرطية، ربط الأفكار بوضوح، والحوارات العملية والمهنية السلسة.'
+      },
+      advanced: {
+        title: 'المستوى المتقدم (Advanced)',
+        badge: 'المرحلة 3 • البلاغة والاحتراف (محدّث)',
+        desc: 'التحوط اللغوي، العكس النحوي، القراءة النقدية، والتعبير الدقيق والسريع في النقاشات والكتابة.'
+      }
+    };
+
+    const SPEAKING_SCENARIOS = {
+      beginner: [
+        {
+          id: 'beg-intro',
+          tag: 'التعارف والبداية',
+          title: 'تعارف أول في دورة تدريبية أو عمل',
+          context: 'تلتقي بزميل جديد في أول يوم وتعرّف بنفسك وبهدفك من تعلّم اللغة الإنجليزية.',
+          starter: "Hello! My name is Tariq. Nice to meet you. Are you also taking the English course?",
+          starterAr: 'مرحباً! اسمي طارق. تشرفت بمعرفتك. هل تشارك أيضاً في دورة اللغة الإنجليزية؟',
+          turns: [
+            {
+              prompt: 'زميلك يرحب بك ويسألك عن مدينتك وماذا تفعل لتحسين لغتك.',
+              npcMessage: "Nice to meet you, Tariq! I'm Sara. Where are you from, and how do you practice English?",
+              npcAr: 'تشرفت بمعرفتك يا طارق! أنا سارة. من أين أنت، وكيف تتدرب على الإنجليزية؟',
+              choices: [
+                {
+                  text: "I am from Abha, and I practice English every evening.",
+                  quality: 'great',
+                  feedback: 'ممتاز جداً! رد واضح ومرتبط بـ and مع ذكر المدينة والروتين اليومي.'
+                },
+                {
+                  text: "I from Abha and practice evening.",
+                  quality: 'improve',
+                  feedback: 'المعنى مفهوم، لكن نحتاج فعل الكينونة (I am from) وحرف الجر والزمن (in the evening).'
+                },
+                {
+                  text: "Yes, I am fine thank you.",
+                  quality: 'off',
+                  feedback: 'هذه إجابة عن سؤال "كيف حالك؟". حاول الإجابة عن مدينتك وطريقة تدربك.'
+                }
+              ]
+            },
+            {
+              prompt: 'سارة تسألك إن كنت تفضل قراءة القصص القصيرة أم الاستماع للبودكاست.',
+              npcMessage: "That sounds great! Do you prefer reading short stories or listening to podcasts?",
+              npcAr: 'يبدو ذلك رائعاً! هل تفضل قراءة القصص القصيرة أم الاستماع للبودكاست؟',
+              choices: [
+                {
+                  text: "I enjoy reading short stories because they help me learn new words.",
+                  quality: 'great',
+                  feedback: 'رائع! استخدام enjoy + verb-ing مع because أعطى إجابة غنية وسلسة.'
+                },
+                {
+                  text: "I like stories very much.",
+                  quality: 'improve',
+                  feedback: 'جيد كإجابة أولى، ويمكن تحسينها بإضافة سبب قصير باستخدام because.'
+                },
+                {
+                  text: "Tomorrow I will go to the market.",
+                  quality: 'off',
+                  feedback: 'هذه إجابة عن خطة مستقبلية؛ حاول اختيار أحد الخيارين أو ذكر تفضيلك.'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'beg-cafe',
+          tag: 'الحياة اليومية',
+          title: 'طلب قهوة والسؤال عن الأسعار بلطف',
+          context: 'أنت في مقهى وتطلب مشروباً وتستفسر عن السعر بأسلوب مهذّب.',
+          starter: "Good morning! Could I have a cup of coffee and a piece of cake, please?",
+          starterAr: 'صباح الخير! هل يمكنني الحصول على كوب قهوة وقطعة كيك من فضلك؟',
+          turns: [
+            {
+              prompt: 'الموظف يسألك إن كنت تريدها ساخنة أو باردة، وكم عدد القطع التي تريدها.',
+              npcMessage: "Sure! Would you like your coffee hot or iced, and how many pieces of cake?",
+              npcAr: 'بالتأكيد! هل تفضل قهوتك ساخنة أم مثلجة، وكم قطعة كيك؟',
+              choices: [
+                {
+                  text: "Hot coffee, please, and just one piece of cake.",
+                  quality: 'great',
+                  feedback: 'طبيعي ومباشر جداً! صياغة دقيقة تناسب مواقف الخدمة اليومية.'
+                },
+                {
+                  text: "I want hot coffee and one cake piece.",
+                  quality: 'improve',
+                  feedback: 'مفهوم تماماً، والأكثر طبيعية هو one piece of cake.'
+                },
+                {
+                  text: "The weather is sunny today.",
+                  quality: 'off',
+                  feedback: 'هذا تعليق عن الطقس؛ أجب عن نوع القهوة وعدد القطع.'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'beg-help',
+          tag: 'الطلب والمساعدة',
+          title: 'طلب المساعدة في فهم تمرين أو اتجاه',
+          context: 'تحتاج إلى مساعدة بسيطة من زميل أو مرشد بأسلوب مهذّب.',
+          starter: "Excuse me, could you help me with this exercise for a moment?",
+          starterAr: 'عذراً، هل يمكنك مساعدتي في هذا التمرين للحظة؟',
+          turns: [
+            {
+              prompt: 'زميلك يرحب بالمساعدة ويسألك أي جزء يبدو غير واضح.',
+              npcMessage: "Of course! Which part of the exercise isn't clear to you?",
+              npcAr: 'بالطبع! أي جزء من التمرين ليس واضحاً بالنسبة لك؟',
+              choices: [
+                {
+                  text: "The second sentence is a bit difficult because of the past tense.",
+                  quality: 'great',
+                  feedback: 'ممتاز! حددت المشكلة والسبب بوضوح وبأسلوب مهذب.'
+                },
+                {
+                  text: "I can't understand nothing.",
+                  quality: 'improve',
+                  feedback: 'في الإنجليزية نستخدم النفي المزدوج بحذر؛ الأصح: I don\'t understand this part.'
+                },
+                {
+                  text: "I went home at five o'clock.",
+                  quality: 'off',
+                  feedback: 'حاول توضيح الجزء غير المفهوم في التمرين.'
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      intermediate: [
+        {
+          id: 'mid-progress',
+          tag: 'التجارب والتقدم',
+          title: 'مناقشة التقدم في تعلّم اللغة وعادات الدراسة',
+          context: 'تتحدث مع زميل عن تجربتك في الوصول إلى المستوى المتوسط وما غيّر أسلوبك.',
+          starter: "I have noticed a real improvement since I started practicing a little every day.",
+          starterAr: 'لقد لاحظت تحسناً حقيقياً منذ أن بدأت التدرب قليلاً كل يوم.',
+          turns: [
+            {
+              prompt: 'زميلك يسألك عن أكثر عادة ساعدتك ولماذا تنصح بها.',
+              npcMessage: "That's encouraging. Which habit has helped you the most, and why?",
+              npcAr: 'هذا مشجع. أي عادة ساعدتك أكثر، ولماذا؟',
+              choices: [
+                {
+                  text: "Reading short articles aloud has helped me connect vocabulary with natural sentences.",
+                  quality: 'great',
+                  feedback: 'صياغة متوسطة قوية! استخدمت المضارع التام وربطت الفعل بالنتيجة بوضوح.'
+                },
+                {
+                  text: "If I read more articles, I learn words.",
+                  quality: 'improve',
+                  feedback: 'جيد، ولجعلها شرطية أولى أكثر دقة للمستقبل: If I read more, I will learn...'
+                },
+                {
+                  text: "I closed the door yesterday.",
+                  quality: 'off',
+                  feedback: 'الحديث هنا عن عادة دراسية ساعدتك؛ حاول ربط إجابتك بالقراءة أو الممارسة.'
+                }
+              ]
+            },
+            {
+              prompt: 'زميلك يسألك ماذا ستفعل لو واجهت نصاً مليئاً بكلمات جديدة.',
+              npcMessage: "What would you do if you came across a text full of unfamiliar words?",
+              npcAr: 'ماذا ستفعل لو صادفت نصاً مليئاً بكلمات غير مألوفة؟',
+              choices: [
+                {
+                  text: "I would try to figure out the meaning from the context before checking a dictionary.",
+                  quality: 'great',
+                  feedback: 'ممتاز جداً! جمعت بين الشرطية الثانية والفعل المركب figure out ببراعة.'
+                },
+                {
+                  text: "I stop reading immediately.",
+                  quality: 'improve',
+                  feedback: 'يمكنك تطوير الرد باستخدام I would... ليتوافق مع صيغة السؤال الافتراضية.'
+                },
+                {
+                  text: "She has worked here for two years.",
+                  quality: 'off',
+                  feedback: 'حاول الإجابة عن طريقتك في التعامل مع الكلمات الجديدة.'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'mid-work',
+          tag: 'بيئة العمل',
+          title: 'تنسيق موعد وتسليم تقرير مهني',
+          context: 'تتواصل مع عضو في فريقك حول جاهزية التقرير وموعد المراجعة.',
+          starter: "Hi Omar, I have finished drafting the weekly summary and can share it shortly.",
+          starterAr: 'مرحباً عمر، لقد انتهيت من إعداد مسودة الملخص الأسبوعي ويمكنني مشاركتها قريباً.',
+          turns: [
+            {
+              prompt: 'عمر يسألك إن كنت تحتاج وقتاً إضافياً لمراجعة الأرقام قبل الإرسال.',
+              npcMessage: "Great! Do you need extra time to double-check the numbers before we send it?",
+              npcAr: 'عظيم! هل تحتاج وقتاً إضافياً للتأكد من الأرقام قبل إرساله؟',
+              choices: [
+                {
+                  text: "I'd like ten minutes to review the figures, and then I'll send it over.",
+                  quality: 'great',
+                  feedback: 'أسلوب مهني سلس وواضح للغاية!'
+                },
+                {
+                  text: "No, I mustn't check nothing.",
+                  quality: 'improve',
+                  feedback: 'الأدق مهنياً: No, the numbers have already been checked.'
+                },
+                {
+                  text: "It rains outside now.",
+                  quality: 'off',
+                  feedback: 'أجب حول جاهزية الأرقام وموعد إرسال التقرير.'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'mid-opinion',
+          tag: 'تبادل الآراء',
+          title: 'إبداء الرأي حول التعلّم الحضوري والرقمي',
+          context: 'تشارك رأيك حول الجمع بين التعلّم الذاتي والمنصات التفاعلية.',
+          starter: "In my opinion, combining self-study with interactive practice gives the best results.",
+          starterAr: 'في رأيي، الجمع بين الدراسة الذاتية والممارسة التفاعلية يعطي أفضل النتائج.',
+          turns: [
+            {
+              prompt: 'الطرف الآخر يوافق جزئياً ويسأل عن أكبر تحدٍ يواجه المتعلمين.',
+              npcMessage: "I agree with you. What do you think is the biggest challenge learners face?",
+              npcAr: 'أتفق معك. ما أكبر تحدٍ يواجه المتعلمين برأيك؟',
+              choices: [
+                {
+                  text: "Although resources are easy to find, staying consistent every week is the real challenge.",
+                  quality: 'great',
+                  feedback: 'إجابة ناضجة جداً! استخدمت Although للمقابلة بين وفرة المصادر والاستمرارية.'
+                },
+                {
+                  text: "Because the sky is blue.",
+                  quality: 'off',
+                  feedback: 'حاول ذكر تحدٍ حقيقي يواجه المتعلمين مثل الاستمرارية أو الخوف من الخطأ.'
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      advanced: [
+        {
+          id: 'adv-fluency',
+          tag: 'نقاش تحليلي',
+          title: 'الاستدعاء النشط مقابل التلقي السلبي في الطلاقة',
+          context: 'تناقش بعمق لماذا لا تكفي المشاهدة والقراءة وحدهما للوصول إلى طلاقة حقيقية.',
+          starter: "Passive exposure is helpful, yet genuine fluency rarely develops without active retrieval.",
+          starterAr: 'التعرض السلبي مفيد، ومع ذلك نادراً ما تنمو الطلاقة الحقيقية دون استدعاء نشط.',
+          turns: [
+            {
+              prompt: 'محاورك يطرح تساؤلاً حول كيفية تصميم روتين يومي يوازن بين المدخلات والمخرجات.',
+              npcMessage: "How would you structure a daily routine that balances input with active output?",
+              npcAr: 'كيف ستصمم روتيناً يومياً يوازن بين المدخلات والمخرجات النشطة؟',
+              choices: [
+                {
+                  text: "Not only would I read a concise article, but I would also summarize it and speak my takeaways aloud.",
+                  quality: 'great',
+                  feedback: 'صياغة بلاغية مميزة! استخدمت عكساً نحوياً شرطياً (Not only would I... but I would also...).'
+                },
+                {
+                  text: "Learners tend to benefit more when they immediately summarize what they read in their own words.",
+                  quality: 'great',
+                  feedback: 'تحوط لغوي دقيق وموضوعي عبر tends to مع فكرة تربوية واضحة!'
+                },
+                {
+                  text: "I walk yesterday.",
+                  quality: 'off',
+                  feedback: 'نحن في نقاش متقدم حول الموازنة بين القراءة/الاستماع والتعبير النشط.'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'adv-leadership',
+          tag: 'تواصل قيادي',
+          title: 'تقديم مقترح تطويري بموضوعية وتحوط',
+          context: 'تعرض فكرة لتحسين جودة الاجتماعات أو التدريب دون مبالغة أو جزم غير دقيق.',
+          starter: "It is likely that shorter, more focused sessions would increase engagement across the team.",
+          starterAr: 'من المرجّح أن الجلسات الأقصر والأكثر تركيزاً ستزيد التفاعل بين أعضاء الفريق.',
+          turns: [
+            {
+              prompt: 'يُسأل عن كيفية قياس نجاح هذا التغيير خلال الشهر الأول.',
+              npcMessage: "Fair point. How might we measure whether that change works over the first month?",
+              npcAr: 'نقطة وجيهة. كيف يمكننا قياس مدى نجاح هذا التغيير خلال الشهر الأول؟',
+              choices: [
+                {
+                  text: "We could track completion rates and gather brief feedback at the end of each week.",
+                  quality: 'great',
+                  feedback: 'طرح عملي ومتوازن يربط المبادرة بآلية قياس واضحة.'
+                },
+                {
+                  text: "We must force everybody to be silent forever.",
+                  quality: 'improve',
+                  feedback: 'الصياغة غير طبيعية؛ استخدم أسلوباً أكثر دقة وموضوعية مثل tracking clear indicators.'
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'adv-critical',
+          tag: 'قراءة نقدية وحجاج',
+          title: 'مناقشة أثر الدقة اللغوية مقابل سرعة التواصل',
+          context: 'توازن بين وضوح الرسالة وسرعة التفاعل في الحوارات الواقعية.',
+          starter: "Clarity of meaning should come first, yet precision becomes vital in formal or technical contexts.",
+          starterAr: 'ينبغي أن يأتي وضوح المعنى أولاً، ومع ذلك تصبح الدقة حيوية في السياقات الرسمية أو التقنية.',
+          turns: [
+            {
+              prompt: 'محاورك يسأل متى يصبح اختيار المفردة الدقيقة عاملاً حاسماً.',
+              npcMessage: "When do you think choosing the exact word becomes decisive rather than optional?",
+              npcAr: 'متى تعتقد أن اختيار الكلمة الدقيقة يصبح عاملاً حاسماً لا مجرد خيار إضافي؟',
+              choices: [
+                {
+                  text: "It becomes decisive in contracts, research, and negotiations where nuance shapes interpretation.",
+                  quality: 'great',
+                  feedback: 'ممتاز جداً! توظيف دقيق لكلمة nuance وإبراز أثر السياق الرسمي.'
+                },
+                {
+                  text: "Never in any situation.",
+                  quality: 'improve',
+                  feedback: 'في المستوى المتقدم نفضل التمييز الدقيق بين السياقات بدلاً من النفي المطلق.'
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    const WRITING_PROMPTS = {
+      beginner: [
+        {
+          id: 'w-beg-1',
+          badge: 'بناء جملة • الماضي والمستقبل',
+          title: 'ماذا فعلت أمس وما خطتك القادمة؟',
+          instruction: 'اكتب جملتين أو ثلاث جمل واضحة: جملة عما فعلته أمس في الماضي، وجملة عن خطتك القادمة باستخدام going to.',
+          starter: 'Yesterday, I studied English for thirty minutes. Next weekend, I am going to ',
+          keywords: ['yesterday', 'studied', 'am going to', 'visit my family', 'practice speaking', 'every day'],
+          tips: [
+            'ابدأ كل جملة بحرف كبير وأنهِها بنقطة (.).',
+            'بعد didn\'t نستخدم الفعل في صورته الأساسية (eat, go, study).',
+            'استخدم on قبل أيام الأسبوع و in قبل فترات اليوم.'
+          ],
+          sampleImproved: 'Yesterday, I studied English for thirty minutes. Next weekend, I am going to visit my family and practice speaking.'
+        },
+        {
+          id: 'w-beg-2',
+          badge: 'الصفات والمقارنة',
+          title: 'وصف مكان أو مهارة ومقارنتها',
+          instruction: 'اكتب جملتين تصف فيهما شيئاً مفيداً وتقارن بين شيئين باستخدام صفة + er than.',
+          starter: 'English is a useful language. Learning new words is ',
+          keywords: ['useful', 'easier than', 'faster than', 'quiet', 'important', 'because'],
+          tips: [
+            'تأتي أداة النكرة (a / an) قبل الصفة والاسم معاً: a useful language.',
+            'في المقارنة القصيرة نستخدم faster than أو easier than.'
+          ],
+          sampleImproved: 'English is a useful language. Reading short texts is easier than understanding fast movies at first.'
+        },
+        {
+          id: 'w-beg-3',
+          badge: 'القدرة والكميات',
+          title: 'ما تستطيع فعله وما تحتاج إليه الآن',
+          instruction: 'اكتب جملتين باستخدام I can لتوضيح قدرتك، و some أو any للحديث عن الوقت أو المساعدة.',
+          starter: 'I can introduce myself in English, and I need some ',
+          keywords: ['I can', 'some help', 'any time', 'practice', 'write emails', 'confident'],
+          tips: [
+            'بعد can يأتي الفعل مجرداً دون أي إضافات.',
+            'استخدم some في الجمل المثبتة و any في النفي.'
+          ],
+          sampleImproved: 'I can introduce myself in English, and I need some extra practice to speak more smoothly.'
+        }
+      ],
+      intermediate: [
+        {
+          id: 'w-mid-1',
+          badge: 'الربط بـ Although و Because',
+          title: 'فقرة قصيرة عن التحدي والاستمرارية',
+          instruction: 'اكتب فقرة من 3 إلى 4 جمل تشرح فيها أهمية الممارسة المنتظمة مع استخدام Although أو Because.',
+          starter: 'Although learning a new language takes time, ',
+          keywords: ['Although', 'because', 'consistent practice', 'improve', 'confidence', 'therefore'],
+          tips: [
+            'ضع فاصلة بعد جملة Although قبل الانتقال للشطر الثاني.',
+            'لا تجمع بين Although و but في الجملة نفسها.'
+          ],
+          sampleImproved: 'Although learning a new language takes time, consistent daily practice brings steady progress. Because small steps add up, I try to read and speak a little every evening.'
+        },
+        {
+          id: 'w-mid-2',
+          badge: 'المضارع التام والشرطية',
+          title: 'تجربتك في التعلّم وما ستفعله لتحسينها',
+          instruction: 'اكتب فقرة قصيرة تتضمن تجربة باستخدام have/has + V3 ونتيجة محتملة باستخدام if + will.',
+          starter: 'I have made steady progress in English, and if I ',
+          keywords: ['have practiced', 'if I', 'will improve', 'look forward to', 'useful', 'skills'],
+          tips: [
+            'تأكد من كتابة التصريف الثالث الصحيح بعد have/has (مثل finished, practiced, visited).',
+            'بعد if نستخدم مضارعاً بسيطاً وفي النتيجة will + مصدر.'
+          ],
+          sampleImproved: 'I have practiced English for several weeks, and if I keep reviewing weekly, my fluency will improve noticeably.'
+        },
+        {
+          id: 'w-mid-3',
+          badge: 'الكتابة المهنية',
+          title: 'رسالة قصيرة لمشاركة إنجاز وطلب مراجعة',
+          instruction: 'اكتب رسالتين موجزتين ومهذبتين تخبر فيهما بإنجاز مهمة وتطلب الملاحظات.',
+          starter: 'I have completed the task and attached the notes. ',
+          keywords: ['I have completed', 'Could you please', 'review', 'feedback', 'look forward to'],
+          tips: [
+            'اجعل الرسالة مباشرة ومهذبة وواضحة الهدف.',
+            'عبارة look forward to hearing from you مناسبة للختام المهني.'
+          ],
+          sampleImproved: 'I have completed the task and attached the notes. Could you please review them and share your feedback when convenient?'
+        }
+      ],
+      advanced: [
+        {
+          id: 'w-adv-1',
+          badge: 'التحوط والعكس النحوي',
+          title: 'فقرة تحليلية حول بناء الطلاقة الحقيقية',
+          instruction: 'اكتب فقرة متقدمة من 3 إلى 4 جمل توظف فيها التحوط (tend to / likely) أو العكس النحوي (Not only does...).',
+          starter: 'Not only does active practice build fluency, but it also ',
+          keywords: ['Not only does', 'but it also', 'tend to', 'likely', 'active retrieval', 'nuance'],
+          tips: [
+            'عند البدء بـ Not only does نضع الفعل في مصدره بعد الفاعل.',
+            'استخدم tend to أو likely لتقديم طرح موضوعي متزن.'
+          ],
+          sampleImproved: 'Not only does active practice build fluency, but it also exposes gaps early in the learning process. Learners who combine reading with spoken summaries tend to retain vocabulary far longer.'
+        },
+        {
+          id: 'w-adv-2',
+          badge: 'رأي نقدي وحجاج',
+          title: 'تقييم أثر التعلّم المستمر في الحياة المهنية',
+          instruction: 'اكتب فقرة تحليلية توضح فيها أثر التعلّم المستمر مع إبراز التوازن بين النظرية والتطبيق.',
+          starter: 'Continuous learning has become essential, yet theory alone rarely ',
+          keywords: ['Continuous learning', 'yet', 'arguable', 'practical application', 'adaptable', 'valuable'],
+          tips: [
+            'اربط الفكرة المجردة بتطبيق عملي ملموس.',
+            'حافظ على علامات الترقيم الدقيقة بين الجمل المركبة.'
+          ],
+          sampleImproved: 'Continuous learning has become essential, yet theory alone rarely translates into real competence. It is arguably practical application under real scenarios that turns knowledge into lasting skill.'
+        },
+        {
+          id: 'w-adv-3',
+          badge: 'صياغة رسمية دقيقة',
+          title: 'تلخيص توصية تطويرية لفريق أو مشروع',
+          instruction: 'اكتب فقرة موجزة تعرض توصية تطويرية بأسلوب رصين ومقنع.',
+          starter: 'To strengthen team communication, we recommend ',
+          keywords: ['recommend', 'structured', 'clear feedback', 'consistent', 'outcome', 'efficient'],
+          tips: [
+            'اختر أفعالاً وأسماء دقيقة تعبر عن الأثر والنتيجة.',
+            'تجنب التكرار غير الضروري وحافظ على إيجاز الجمل.'
+          ],
+          sampleImproved: 'To strengthen team communication, we recommend shorter weekly check-ins with clear action items. This approach is likely to improve alignment and save valuable meeting time.'
+        }
+      ]
+    };
+
+    const READING_PASSAGES = {
+      beginner: [
+        {
+          id: 'r-beg-1',
+          badge: 'نطاق زمني • الماضي والروتين',
+          title: 'يوم نورة بين الدراسة والراحة',
+          subtitle: 'مهارة الفهم المباشر واستخراج التفاصيل الزمنية والسببية',
+          vocab: {
+            morning: { ar: 'الصباح', ex: 'Noura studies English every morning.' },
+            because: { ar: 'لأن', ex: 'She went to bed early because she had a busy day.' },
+            weekend: { ar: 'عطلة نهاية الأسبوع', ex: 'On the weekend, she visits her family.' },
+            new: { ar: 'جديد', ex: 'She learned five new words today.' }
+          },
+          tokens: [
+            'Noura wakes up early on weekdays and studies in the ',
+            { word: 'morning' },
+            '. Yesterday, she finished her homework and learned five ',
+            { word: 'new' },
+            ' words. In the evening, she rested ',
+            { word: 'because' },
+            ' she had a busy schedule. On the ',
+            { word: 'weekend' },
+            ', she usually visits her grandparents and enjoys a calm walk.'
+          ],
+          arabicSummary: 'تستيقظ نورة مبكراً في أيام العمل وتدرس في الصباح؛ وأمس أنهت واجبها وتعلمت خمس كلمات جديدة، واستراحت مساءً لأن جدولها كان مزدحماً، وفي عطلة نهاية الأسبوع تزور جديها وتتنزه بهدوء.',
+          questions: [
+            {
+              q: 'متى تدرس نورة في أيام العمل؟',
+              options: ['في الصباح', 'في منتصف الليل', 'أثناء السفر فقط'],
+              correct: 0
+            },
+            {
+              q: 'لماذا استراحت نورة في المساء؟',
+              options: ['لأن جدولها كان مزدحماً', 'لأنها أنهت الدراسة للأبد', 'لأن الطقس كان ممطراً'],
+              correct: 0
+            }
+          ]
+        },
+        {
+          id: 'r-beg-2',
+          badge: 'الصفات والمقارنة',
+          title: 'المدينة الهادئة والمدينة السريعة',
+          subtitle: 'تمييز الصفات والمقارنة بين مكانين',
+          vocab: {
+            quiet: { ar: 'هادئ', ex: 'The library is quiet in the morning.' },
+            faster: { ar: 'أسرع', ex: 'The train is faster than the bus.' },
+            city: { ar: 'مدينة', ex: 'The city has many parks and shops.' },
+            walk: { ar: 'يمشي / نزهة', ex: 'We enjoy a calm walk in the evening.' }
+          },
+          tokens: [
+            'A ',
+            { word: 'quiet' },
+            ' neighborhood feels peaceful in the morning, while a busy ',
+            { word: 'city' },
+            ' moves quickly. For example, a train can be ',
+            { word: 'faster' },
+            ' than a bus, and a short ',
+            { word: 'walk' },
+            ' helps clear the mind.'
+          ],
+          arabicSummary: 'يصف النص الفرق بين الحي الهادئ والمدينة المزدحمة، موضحاً كيف يمكن للقطار أن يكون أسرع من الحافلة وكيف تساعد النزهة القصيرة على صفاء الذهن.',
+          questions: [
+            {
+              q: 'ما الذي يساعد على صفاء الذهن بحسب النص؟',
+              options: ['نزهة قصيرة', 'القيادة في الزحام', 'تأجيل القراءة'],
+              correct: 0
+            },
+            {
+              q: 'أي وسيلة ذُكرت كمثال للسرعة مقارنة بالحافلة؟',
+              options: ['القطار', 'الدراجة', 'القارب'],
+              correct: 0
+            }
+          ]
+        },
+        {
+          id: 'r-beg-3',
+          badge: 'القدرة والتعلّم اليومي',
+          title: 'خطوات صغيرة نحو الثقة بالإنجليزية',
+          subtitle: 'استنتاج الفكرة العامة والتفاصيل الداعمة',
+          vocab: {
+            practice: { ar: 'يتدرب / ممارسة', ex: 'Daily practice builds steady skill.' },
+            confident: { ar: 'واثق', ex: 'She feels confident speaking short sentences.' },
+            mistake: { ar: 'خطأ', ex: 'Every mistake is a chance to learn.' }
+          },
+          tokens: [
+            'Many learners want to become ',
+            { word: 'confident' },
+            ' quickly. Consistent ',
+            { word: 'practice' },
+            ' every day matters more than speed, and every ',
+            { word: 'mistake' },
+            ' can teach a useful lesson.'
+          ],
+          arabicSummary: 'يشجع النص على الاستمرارية اليومية في التدريب بدلاً من العجلة، ويؤكد أن كل خطأ يمثل فرصة للتعلم وبناء الثقة.',
+          questions: [
+            {
+              q: 'ما الذي يهم أكثر من السرعة في النص؟',
+              options: ['التدريب اليومي المستمر', 'حفظ قوائم دون استخدام', 'تجنب الكلام نهائياً'],
+              correct: 0
+            }
+          ]
+        }
+      ],
+      intermediate: [
+        {
+          id: 'r-mid-1',
+          badge: 'التجارب والربط',
+          title: 'لماذا ينجح أصحاب العادات الصغيرة؟',
+          subtitle: 'فهم العلاقة بين الاستمرارية والنتائج المتراكمة',
+          vocab: {
+            consistent: { ar: 'مستمر / متسق', ex: 'Consistent study habits pay off over time.' },
+            improve: { ar: 'يحسّن / يتحسن', ex: 'Reading aloud can improve pronunciation.' },
+            context: { ar: 'سياق', ex: 'Guess unfamiliar words from context.' }
+          },
+          tokens: [
+            'Although short study sessions seem small, ',
+            { word: 'consistent' },
+            ' effort helps learners ',
+            { word: 'improve' },
+            ' steadily. Understanding new vocabulary in ',
+            { word: 'context' },
+            ' also makes recall much easier.'
+          ],
+          arabicSummary: 'يوضح النص أن الجلسات القصيرة المنتظمة تؤدي إلى تحسن مستمر، وأن فهم الكلمات داخل السياق يسهل استرجاعها.',
+          questions: [
+            {
+              q: 'كيف يسهل استرجاع المفردات الجديدة بحسب النص؟',
+              options: ['فهمها داخل السياق', 'تجاهل مراجعتها', 'حفظها بمعزل عن الجمل'],
+              correct: 0
+            }
+          ]
+        }
+      ],
+      advanced: [
+        {
+          id: 'r-adv-1',
+          badge: 'تحليل نقدي',
+          title: 'الموازنة بين الدقة والطلاقة في التواصل',
+          subtitle: 'تمييز الأولويات التواصلية في السياقات المختلفة',
+          vocab: {
+            clarity: { ar: 'وضوح', ex: 'Clarity comes first in clear communication.' },
+            precision: { ar: 'دقة', ex: 'Precision matters in technical writing.' },
+            nuance: { ar: 'فارق دقيق', ex: 'Good writers pay attention to nuance.' }
+          },
+          tokens: [
+            'Effective communication balances ',
+            { word: 'clarity' },
+            ' with ',
+            { word: 'precision' },
+            '. While everyday speech prioritizes flow, formal writing demands careful attention to ',
+            { word: 'nuance' },
+            ' and structure.'
+          ],
+          arabicSummary: 'يناقش النص الموازنة بين الوضوح والدقة؛ فالمحادثة اليومية تفضل السلاسة بينما تتطلب الكتابة الرسمية عناية بالفروق الدقيقة والبناء.',
+          questions: [
+            {
+              q: 'ما الذي تتطلبه الكتابة الرسمية بشكل خاص وفق النص؟',
+              options: ['الانتباه للفروق الدقيقة والبناء', 'السرعة دون مراجعة', 'الاختصار المخل فقط'],
+              correct: 0
+            }
+          ]
+        }
+      ]
+    };
+
+    const DICTIONARY_CORE_500 = [
+      ['the', 'الـ (أداة تعريف)'], ['be', 'يكون'], ['to', 'إلى / لـ'], ['of', 'مِن / خاص بـ'], ['and', 'و'],
+      ['a', 'أداة نكرة (مفرد)'], ['in', 'في / داخل'], ['that', 'ذلك / الذي'], ['have', 'يملك / لديه'], ['I', 'أنا'],
+      ['it', 'هو / هي (لغير العاقل)'], ['for', 'لـ / من أجل / لمدة'], ['not', 'لا / ليس'], ['on', 'على / في يوم'], ['with', 'مع / بـ'],
+      ['he', 'هو'], ['as', 'كـ / مثل / بينما'], ['you', 'أنت / أنتم'], ['do', 'يفعل / يعمل'], ['at', 'عند / في (مكان/وقت)'],
+      ['this', 'هذا / هذه'], ['but', 'لكن / ولكن'], ['his', 'له / خاص به'], ['by', 'بواسطة / بجانب / بحلول'], ['from', 'من'],
+      ['they', 'هم / هن'], ['we', 'نحن'], ['say', 'يقول'], ['her', 'لها / خاص بها'], ['she', 'هي'],
+      ['or', 'أو'], ['an', 'أداة نكرة (قبل متحرك)'], ['will', 'سوف (للمستقبل)'], ['my', 'لي / خاص بي'], ['one', 'واحد'],
+      ['all', 'كل / جميع'], ['would', 'سوف (شرط/طلب/ماضٍ)'], ['there', 'هناك / يوجد'], ['their', 'لهم / خاص بهم'], ['what', 'ماذا / ما'],
+      ['so', 'لذلك / جداً / هكذا'], ['up', 'أعلى / فوق'], ['out', 'خارج'], ['if', 'إذا / لو'], ['about', 'عن / حول / تقريباً'],
+      ['who', 'مَن / الذي (للعاقل)'], ['get', 'يحصل على / يصبح'], ['which', 'الذي / التي / أي'], ['go', 'يذهب'], ['me', 'إياي / لي (مفعول)'],
+      ['when', 'متى / عندما'], ['make', 'يصنع / يجعل'], ['can', 'يستطيع / يمكن'], ['like', 'يحب / مثل'], ['time', 'وقت / مرة'],
+      ['no', 'لا / ليس هناك'], ['just', 'فقط / للتو / تماماً'], ['him', 'إياه / له (مفعول)'], ['know', 'يعرف / يعلم'], ['take', 'يأخذ'],
+      ['people', 'ناس / شعب'], ['into', 'إلى داخل / في'], ['year', 'سنة / عام'], ['your', 'لك / لكم / خاص بك'], ['good', 'جيد / حسن'],
+      ['some', 'بعض / شيء من'], ['could', 'استطاع / يمكن (بأدب)'], ['them', 'إياهم / لهم (مفعول)'], ['see', 'يرى'], ['other', 'آخر / أخرى'],
+      ['than', 'مِن (للمقارنة)'], ['then', 'ثم / حينئذٍ'], ['now', 'الآن'], ['look', 'ينظر / مظهر'], ['only', 'فقط / وحيد'],
+      ['come', 'يأتي'], ['its', 'له / لها (لغير العاقل)'], ['over', 'فوق / عبر / انتهى'], ['think', 'يفكر / يعتقد'], ['also', 'أيضاً / كذلك'],
+      ['back', 'خلف / يعود / ظهر'], ['after', 'بعد'], ['use', 'يستخدم / استعمال'], ['two', 'اثنان'], ['how', 'كيف / كم'],
+      ['our', 'لنا / خاص بنا'], ['work', 'عمل / يعمل'], ['first', 'أول / أولاً'], ['well', 'جيداً / بئر / حسناً'], ['way', 'طريقة / طريق'],
+      ['even', 'حتى / متساوٍ'], ['new', 'جديد'], ['want', 'يريد'], ['because', 'لأن'], ['any', 'أي / لا يوجد (مع النفي)'],
+      ['these', 'هؤلاء / هذه (جمع)'], ['give', 'يعطي'], ['day', 'يوم'], ['most', 'الأكثر / معظم'], ['us', 'إيانا / لنا (مفعول)'],
+      ['is', 'يكون (للمفرد)'], ['was', 'كان (مفرد/متكلم)'], ['he', 'هو'], ['for', 'لـ / من أجل'], ['on', 'على'],
+      ['are', 'يكونون / تكونون'], ['with', 'مع'], ['they', 'هم'], ['be', 'يكون'], ['at', 'عند / في'],
+      ['one', 'واحد'], ['have', 'يملك'], ['this', 'هذا'], ['from', 'من'], ['by', 'بواسطة'],
+      ['hot', 'حار / ساخن'], ['word', 'كلمة'], ['but', 'لكن'], ['what', 'ماذا'], ['some', 'بعض'],
+      ['is', 'يكون'], ['it', 'هو / هي'], ['you', 'أنت'], ['or', 'أو'], ['had', 'كان لديه / أخذ'],
+      ['the', 'الـ'], ['of', 'مِن'], ['to', 'إلى'], ['and', 'و'], ['a', 'أداة نكرة'],
+      ['in', 'في'], ['we', 'نحن'], ['can', 'يستطيع'], ['out', 'خارج'], ['other', 'آخر'],
+      ['were', 'كانوا / كنتم'], ['all', 'الكل'], ['there', 'هناك'], ['when', 'عندما'], ['up', 'أعلى'],
+      ['use', 'يستخدم'], ['your', 'لك / لكم'], ['how', 'كيف'], ['said', 'قال'], ['an', 'أداة نكرة'],
+      ['each', 'كل واحد'], ['she', 'هي'], ['which', 'الذي'], ['do', 'يفعل'], ['their', 'لهم'],
+      ['time', 'وقت'], ['if', 'إذا'], ['will', 'سوف'], ['way', 'طريقة'], ['about', 'عن / حول'],
+      ['many', 'كثير (للمعدود)'], ['then', 'ثم'], ['them', 'هم / لهم'], ['write', 'يكتب'], ['would', 'سوف (شرط/ماضٍ)'],
+      ['like', 'يحب / مثل'], ['so', 'لذلك / جداً'], ['these', 'هؤلاء / هذه'], ['her', 'لها'], ['long', 'طويل'],
+      ['make', 'يصنع'], ['thing', 'شيء'], ['see', 'يرى'], ['him', 'له / إياه'], ['two', 'اثنان'],
+      ['has', 'يملك (للمفرد)'], ['look', 'ينظر'], ['more', 'أكثر'], ['day', 'يوم'], ['could', 'استطاع / يمكن'],
+      ['go', 'يذهب'], ['come', 'يأتي'], ['did', 'فعل (ماضٍ/سؤال)'], ['number', 'رقم / عدد'], ['sound', 'صوت / يبدو'],
+      ['no', 'لا'], ['most', 'الأكثر'], ['people', 'ناس'], ['my', 'لي'], ['over', 'فوق / عبر'],
+      ['know', 'يعرف'], ['water', 'ماء'], ['than', 'مِن'], ['call', 'ينادي / يتصل'], ['first', 'أول'],
+      ['who', 'الذي / مَن'], ['may', 'قد / يمكن / مايو'], ['down', 'أسفل / لأسفل'], ['side', 'جانب / جهة'], ['been', 'كان (تصريف ثالث)'],
+      ['now', 'الآن'], ['find', 'يجد'], ['head', 'رأس / يتجه'], ['stand', 'يقف'], ['own', 'خاص / يمتلك'],
+      ['page', 'صفحة'], ['should', 'ينبغي / يجب'], ['country', 'دولة / بلد'], ['found', 'وجد'], ['answer', 'إجابة / يجيب'],
+      ['school', 'مدرسة'], ['grow', 'ينمو / يكبر'], ['study', 'يدرس / دراسة'], ['still', 'ما زال / هادئ'], ['learn', 'يتعلم'],
+      ['plant', 'نبات / مصنع / يزرع'], ['cover', 'غطاء / يغطي'], ['food', 'طعام'], ['sun', 'شمس'], ['four', 'أربعة'],
+      ['between', 'بين (اثنين)'], ['state', 'حالة / ولاية / يصرّح'], ['keep', 'يحافظ / يستمر'], ['eye', 'عين'], ['never', 'أبداً / لم يسبق'],
+      ['last', 'أخير / الماضي / يدوم'], ['let', 'يدع / يسمح'], ['thought', 'فكرة / ظن'], ['city', 'مدينة'], ['tree', 'شجرة'],
+      ['cross', 'يعبر / صليب'], ['farm', 'مزرعة'], ['hard', 'صعب / صلب / بجد'], ['start', 'يبدأ / بداية'], ['might', 'قد / ربما / قوة'],
+      ['story', 'قصة'], ['saw', 'رأى / منشار'], ['far', 'بعيد / إلى حد بعيد'], ['sea', 'بحر'], ['draw', 'يرسم / يسحب'],
+      ['left', 'يسار / غادر'], ['late', 'متأخر'], ['run', 'يركض / يشغّل'], ['don\'t', 'لا تفعل (نفي)'], ['while', 'بينما / فترة'],
+      ['press', 'يضغط / صحافة'], ['close', 'يغلق / قريب'], ['night', 'ليل'], ['real', 'حقيقي / واقعي'], ['life', 'حياة'],
+      ['few', 'قليل (للمعدود)'], ['north', 'شمال'], ['book', 'كتاب / يحجز'], ['carry', 'يحمل'], ['hear', 'يسمع'],
+      ['around', 'حول / تقريباً'], ['both', 'كلا / كلتا'], ['open', 'يفتح / مفتوح'], ['together', 'معاً / سوية'], ['next', 'التالي / القادم'],
+      ['white', 'أبيض'], ['children', 'أطفال'], ['begin', 'يبدأ'], ['got', 'حصل على / أصبح'], ['walk', 'يمشي / مشي'],
+      ['example', 'مثال'], ['ease', 'سهولة / ييسّر'], ['paper', 'ورق / صحيفة'], ['group', 'مجموعة'], ['always', 'دائماً'],
+      ['music', 'موسيقى'], ['those', 'أولئك / تلك'], ['hard', 'صعب / بجد'], ['mountain', 'جبل'], ['stop', 'يتوقف / توقف'],
+      ['once', 'مرة واحدة / بمجرد أن'], ['base', 'أساس / قاعدة'], ['hear', 'يسمع'], ['horse', 'حصان'], ['cut', 'يقطع / قطع'],
+      ['sure', 'متأكد / أكيد'], ['watch', 'يشاهد / ساعة يد'], ['color', 'لون'], ['face', 'وجه / يواجه'], ['wood', 'خشب'],
+      ['main', 'رئيسي'], ['enough', 'كافٍ / بما فيه الكفاية'], ['plain', 'سهل / واضح / بسيط'], ['girl', 'فتاة'], ['usual', 'معتاد / عادي'],
+      ['young', 'شاب / صغير السن'], ['ready', 'مستعد / جاهز'], ['above', 'فوق / أعلى'], ['ever', 'أبداً / في أي وقت'], ['red', 'أحمر'],
+      ['list', 'قائمة'], ['though', 'رغم أن / مع أن'], ['feel', 'يشعر / يحس'], ['talk', 'يتحدث / حديث'], ['bird', 'طائر'],
+      ['soon', 'قريباً'], ['body', 'جسم / هيئة'], ['dog', 'كلب'], ['family', 'عائلة / أسرة'], ['direct', 'مباشر / يوجّه'],
+      ['pose', 'يطرح / وضعية'], ['leave', 'يغادر / يترك'], ['song', 'أغنية'], ['measure', 'يقيس / مقياس'], ['door', 'باب'],
+      ['product', 'منتَج'], ['black', 'أسود'], ['short', 'قصير'], ['numeral', 'رقم / عدد'], ['class', 'صف / فئة / مستوى'],
+      ['wind', 'رياح / يلف'], ['question', 'سؤال'], ['happen', 'يحدث'], ['complete', 'يكمل / كامل'], ['ship', 'سفينة / يشحن'],
+      ['area', 'منطقة / مساحة'], ['half', 'نصف'], ['rock', 'صخرة / يهز'], ['order', 'طلب / ترتيب / يأمر'], ['fire', 'نار / حريق'],
+      ['south', 'جنوب'], ['problem', 'مشكلة'], ['piece', 'قطعة'], ['told', 'أخبر'], ['knew', 'عرف / علم'],
+      ['pass', 'يمر / ينجح / يجتاز'], ['since', 'منذ / لأن'], ['top', 'قمة / أعلى'], ['whole', 'كامل / كلي'], ['king', 'ملك'],
+      ['street', 'شارع'], ['inch', 'بوصة / إنش'], ['multiply', 'يضاعف / يضرب'], ['nothing', 'لا شيء'], ['course', 'مسار / دورة / مقرر'],
+      ['stay', 'يبقى / يقيم'], ['wheel', 'عجلة'], ['full', 'ممتلئ / كامل'], ['force', 'قوة / يجبر'], ['blue', 'أزرق'],
+      ['object', 'شيء / غرض / يعترض'], ['decide', 'يقرر'], ['surface', 'سطح'], ['deep', 'عميق'], ['moon', 'قمر'],
+      ['island', 'جزيرة'], ['foot', 'قدم'], ['system', 'نظام'], ['busy', 'مشغول / مزدحم'], ['test', 'اختبار / يختبر'],
+      ['record', 'سجل / يسجّل'], ['boat', 'قارب'], ['common', 'شائع / عام'], ['gold', 'ذهب'], ['possible', 'ممكن'],
+      ['plane', 'طائرة'], ['stead', 'بدل / مكان'], ['dry', 'جاف / يجفف'], ['wonder', 'يتساءل / عجب'], ['laugh', 'يضحك / ضحك'],
+      ['thousand', 'ألف'], ['ago', 'مضى / قبل (للزمن)'], ['ran', 'ركض / جرى'], ['check', 'يتحقق / يفحص / شيك'], ['game', 'لعبة'],
+      ['shape', 'شكل / يشكّل'], ['equate', 'يساوي'], ['hot', 'حار'], ['miss', 'يفتقد / يخطئ'], ['brought', 'أحضر / جلب'],
+      ['heat', 'حرارة / يدفئ'], ['snow', 'ثلج'], ['tire', 'إطار / يتعب'], ['bring', 'يُحضر / يجلب'], ['yes', 'نعم'],
+      ['distant', 'بعيد'], ['fill', 'يملأ'], ['east', 'شرق'], ['paint', 'يرسم / طلاء'], ['language', 'لغة'],
+      ['among', 'بين / وسط'], ['unit', 'وحدة'], ['power', 'قوة / طاقة'], ['town', 'بلدة / مدينة'], ['fine', 'جيد / دقيق / غرامة'],
+      ['certain', 'مؤكد / معين'], ['fly', 'يطير / ذبابة'], ['fall', 'يسقط / خريف'], ['lead', 'يقود / رصاص'], ['cry', 'يبكي / يصرخ'],
+      ['dark', 'مظلم / داكن'], ['machine', 'آلة / جهاز'], ['note', 'ملاحظة / يدوّن'], ['wait', 'ينتظر'], ['plan', 'خطة / يخطط'],
+      ['figure', 'شكل / رقم / يستنتج'], ['star', 'نجم'], ['box', 'صندوق'], ['noun', 'اسم'], ['field', 'حقل / مجال'],
+      ['rest', 'راحة / يستريح / البقية'], ['correct', 'صحيح / يصحح'], ['able', 'قادر'], ['pound', 'رطل / جنيه / يطرق'], ['done', 'منجز / تم'],
+      ['beauty', 'جمال'], ['drive', 'يقود / قيادة'], ['stood', 'وقف'], ['contain', 'يحتوي على'], ['front', 'أمام / واجهة'],
+      ['teach', 'يعلّم / يدرّس'], ['week', 'أسبوع'], ['final', 'نهائي / أخير'], ['gave', 'أعطى'], ['green', 'أخضر'],
+      ['oh', 'أوه'], ['quick', 'سريع'], ['develop', 'يطور / ينمّي'], ['ocean', 'محيط'], ['warm', 'دافئ'],
+      ['free', 'حر / مجاني / متفرغ'], ['minute', 'دقيقة'], ['strong', 'قوي'], ['special', 'خاص / مميز'], ['mind', 'عقل / يمانع'],
+      ['behind', 'خلف / وراء'], ['clear', 'واضح / صافٍ'], ['tail', 'ذيل'], ['produce', 'ينتج / إنتاج'], ['fact', 'حقيقة'],
+      ['space', 'فضاء / مساحة'], ['heard', 'سمع'], ['best', 'الأفضل'], ['hour', 'ساعة (60 دقيقة)'], ['better', 'أفضل'],
+      ['true', 'حقيقي / صواب'], ['during', 'أثناء / خلال'], ['hundred', 'مائة'], ['five', 'خمسة'], ['remember', 'يتذكر'],
+      ['step', 'خطوة / يخطو'], ['early', 'مبكراً'], ['hold', 'يمسك / يعقد'], ['west', 'غرب'], ['ground', 'أرض'],
+      ['interest', 'اهتمام / فائدة'], ['reach', 'يصل إلى'], ['fast', 'سريع / بسرعة'], ['verb', 'فعل'], ['sing', 'يغني'],
+      ['listen', 'يستمع'], ['six', 'ستة'], ['table', 'جدول / طاولة'], ['travel', 'يسافر / سفر'], ['less', 'أقل'],
+      ['morning', 'صباح'], ['ten', 'عشرة'], ['simple', 'بسيط'], ['several', 'عدة / العديد من'], ['vowel', 'حرف علة'],
+      ['toward', 'نحو / باتجاه'], ['war', 'حرب'], ['lay', 'يضع / يمد'], ['against', 'ضد / مقابل'], ['pattern', 'نمط / نموذج'],
+      ['slow', 'بطيء'], ['center', 'مركز / وسط'], ['love', 'يحب / حب'], ['person', 'شخص'], ['money', 'مال / نقود'],
+      ['serve', 'يخدم / يقدّم'], ['appear', 'يظهر / يبدو'], ['road', 'طريق'], ['map', 'خريطة'], ['rain', 'مطر / يمطر'],
+      ['rule', 'قاعدة / يحكم'], ['govern', 'يحكم / يدير'], ['pull', 'يسحب / يشد'], ['cold', 'بارد / برد'], ['notice', 'يلاحظ / إشعار'],
+      ['voice', 'صوت بشري'], ['energy', 'طاقة'], ['hunt', 'يصطاد / يبحث'], ['probable', 'محتمل / مرجّح'], ['bed', 'سرير'],
+      ['brother', 'أخ'], ['egg', 'بيضة'], ['ride', 'يركب / جولة'], ['cell', 'خلية / غرفة صغيرة'], ['believe', 'يؤمن / يعتقد'],
+      ['perhaps', 'ربما'], ['pick', 'يختار / يلتقط'], ['sudden', 'مفاجئ'], ['count', 'يعدّ / يحسب'], ['square', 'مربع / ساحة'],
+      ['reason', 'سبب / منطق'], ['length', 'طول'], ['represent', 'يمثّل / ينوب عن'], ['art', 'فن'], ['subject', 'موضوع / مادة / فاعل']
+    ];
+
+    const DICTIONARY_EXTENDED_500 = [
+      ['ability', 'قدرة'], ['abroad', 'في الخارج'], ['accept', 'يقبل'], ['access', 'وصول / يطلع على'], ['account', 'حساب / تقرير'],
+      ['achieve', 'يحقق / ينجز'], ['across', 'عبر / مقابل'], ['action', 'إجراء / عمل'], ['active', 'نشط / فعّال'], ['activity', 'نشاط'],
+      ['actual', 'فعلي / حقيقي'], ['add', 'يضيف'], ['address', 'عنوان / يوجّه خطاباً'], ['admit', 'يعترف / يقبل'], ['adopt', 'يتبنى / يعتمد'],
+      ['adult', 'بالغ / راشد'], ['advance', 'تقدم / يتقدم'], ['advantage', 'ميزة / أفضلية'], ['advice', 'نصيحة'], ['affair', 'شأن / أمر'],
+      ['affect', 'يؤثر على'], ['afford', 'يستطيع تحمّل تكلفة'], ['afraid', 'خائف'], ['agency', 'وكالة / جهة'], ['agent', 'وكيل / ممثل'],
+      ['agree', 'يتفق / يوافق'], ['agreement', 'اتفاقية / موافقة'], ['ahead', 'للأمام / مقدماً'], ['air', 'هواء / جو'], ['allow', 'يسمح'],
+      ['almost', 'تقريباً'], ['alone', 'وحيداً / بمفرده'], ['along', 'بطول / معاً'], ['already', 'بالفعل / مسبقاً'], ['alternative', 'بديل'],
+      ['although', 'على الرغم من'], ['amount', 'كمية / مبلغ'], ['analysis', 'تحليل'], ['analyze', 'يحلّل'], ['ancient', 'قديم / عريق'],
+      ['angle', 'زاوية / وجهة نظر'], ['animal', 'حيوان'], ['announce', 'يعلن'], ['annual', 'سنوي'], ['apart', 'بعيداً / منفصلاً'],
+      ['apply', 'يطبّق / يتقدم بطلب'], ['appoint', 'يعيّن'], ['appreciate', 'يقدّر / يثمن'], ['approach', 'نهج / يقترب من'], ['appropriate', 'مناسب / ملائم'],
+      ['approve', 'يوافق على / يعتمد'], ['argue', 'يجادل / يطرح حجة'], ['argument', 'حجة / نقاش'], ['arise', 'ينشأ / يظهر'], ['arm', 'ذراع / سلاح'],
+      ['army', 'جيش'], ['around', 'حول'], ['arrange', 'يرتّب / ينسّق'], ['arrangement', 'ترتيب / تنظيم'], ['arrive', 'يصل'],
+      ['article', 'مقال / بند'], ['artist', 'فنان'], ['aspect', 'جانب / وجه'], ['assess', 'يقيّم'], ['assessment', 'تقييم'],
+      ['asset', 'أصل / مورد قيّم'], ['assign', 'يعيّن / يكلّف'], ['assist', 'يساعد'], ['assistance', 'مساعدة'], ['associate', 'زميل / يربط'],
+      ['assume', 'يفترض / يتولى'], ['assumption', 'افتراض'], ['assure', 'يؤكد / يطمئن'], ['atmosphere', 'جو / أجواء'], ['attach', 'يرفق / يربط'],
+      ['attack', 'هجوم / يهاجم'], ['attempt', 'محاولة / يحاول'], ['attend', 'يحضر'], ['attention', 'انتباه / اهتمام'], ['attitude', 'موقف / توجه'],
+      ['attract', 'يجذب'], ['attribute', 'صفة / ينسب إلى'], ['audience', 'جمهور'], ['author', 'مؤلف / كاتب'], ['authority', 'سلطة / هيئة'],
+      ['available', 'متاح / متوفر'], ['average', 'متوسط / معدل'], ['avoid', 'يتجنب'], ['award', 'جائزة / يمنح'], ['aware', 'مدرك / واعٍ'],
+      ['awareness', 'وعي / إدراك'], ['background', 'خلفية'], ['balance', 'توازن / رصيد'], ['ball', 'كرة'], ['band', 'فرقة / نطاق'],
+      ['bank', 'بنك / ضفة'], ['bar', 'حاجز / قضيب'], ['base', 'قاعدة / يرتكز على'], ['basis', 'أساس'], ['battle', 'معركة'],
+      ['bear', 'يتحمّل / يلد / دب'], ['beat', 'يهزم / ينبض'], ['beautiful', 'جميل'], ['become', 'يصبح'], ['bed', 'سرير'],
+      ['before', 'قبل'], ['begin', 'يبدأ'], ['behavior', 'سلوك'], ['behind', 'خلف'], ['belief', 'معتقد / إيمان'],
+      ['believe', 'يؤمن / يعتقد'], ['belong', 'ينتمي إلى'], ['below', 'أسفل / أدنى'], ['benefit', 'منفعة / يستفيد'], ['beside', 'بجانب'],
+      ['best', 'الأفضل'], ['bet', 'رهان / يراهن'], ['better', 'أفضل'], ['beyond', 'ما وراء / أبعد من'], ['big', 'كبير'],
+      ['bill', 'فاتورة / مشروع قانون'], ['billion', 'مليار'], ['bit', 'قليل / قطعة صغيرة'], ['bite', 'يعضّ / لدغة'], ['black', 'أسود'],
+      ['blame', 'يلوم / لوم'], ['blank', 'فارغ'], ['blind', 'أعمى'], ['block', 'كتلة / يعيق'], ['blood', 'دم'],
+      ['blow', 'ينفخ / ضربة'], ['blue', 'أزرق'], ['board', 'مجلس / لوح'], ['boat', 'قارب'], ['body', 'جسم'],
+      ['boil', 'يغلي'], ['bone', 'عظم'], ['book', 'كتاب'], ['boom', 'ازدهار / دوي'], ['border', 'حدود'],
+      ['born', 'مولود'], ['borrow', 'يستعير'], ['boss', 'مدير / رئيس'], ['both', 'كلاهما'], ['bother', 'يزعج / يقلق'],
+      ['bottle', 'زجاجة'], ['bottom', 'قاع / أسفل'], ['bound', 'ملزم / متجه'], ['boundary', 'حد / فاصل'], ['bowl', 'وعاء / سلطانية'],
+      ['box', 'صندوق'], ['boy', 'ولد / صبي'], ['brain', 'دماغ / عقل'], ['branch', 'فرع / غصن'], ['brand', 'علامة تجارية'],
+      ['brave', 'شجاع'], ['bread', 'خبز'], ['break', 'يكسر / استراحة'], ['breakfast', 'فطور'], ['breath', 'نَفَس'],
+      ['breathe', 'يتنفس'], ['bridge', 'جسر'], ['brief', 'موجز / قصير'], ['bright', 'مشرق / لامع / ذكي'], ['brilliant', 'لامع / بارع'],
+      ['bring', 'يجلب / يُحضر'], ['broad', 'واسع / عريض'], ['broadcast', 'يبث / بث'], ['broken', 'مكسور / متعطل'], ['brother', 'أخ'],
+      ['brown', 'بني'], ['brush', 'فرشاة / يفرّش'], ['build', 'يبني'], ['building', 'مبنى'], ['burn', 'يحرق / يحترق'],
+      ['burst', 'ينفجر / اندفاع'], ['bury', 'يدفن'], ['bus', 'حافلة'], ['business', 'أعمال / تجارة'], ['busy', 'مشغول'],
+      ['buy', 'يشتري'], ['buyer', 'مشتري'], ['cabin', 'كوخ / مقصورة'], ['cabinet', 'خزانة / مجلس وزراء'], ['cable', 'كابل / سلك'],
+      ['calculate', 'يحسب'], ['calculation', 'حساب'], ['calendar', 'تقويم'], ['call', 'يتصل / ينادي'], ['calm', 'هادئ'],
+      ['camera', 'كاميرا'], ['camp', 'مخيم / يعسكر'], ['campaign', 'حملة'], ['campus', 'حرم جامعي'], ['cancel', 'يلغي'],
+      ['candidate', 'مرشح'], ['cap', 'غطاء / قبعة'], ['capable', 'قادر / كفء'], ['capacity', 'سعة / قدرة'], ['capital', 'عاصمة / رأس مال'],
+      ['captain', 'قائد / كابتن'], ['capture', 'يلتقط / يأسر'], ['car', 'سيارة'], ['card', 'بطاقة'], ['care', 'عناية / يهتم'],
+      ['career', 'مسيرة مهنية'], ['careful', 'حذر / دقيق'], ['careless', 'مهمل'], ['carry', 'يحمل'], ['case', 'حالة / قضية'],
+      ['cash', 'نقد / كاش'], ['cast', 'يلقي / يصب'], ['castle', 'قلعة'], ['casual', 'غير رسمي / عابر'], ['cat', 'قطة'],
+      ['catch', 'يمسك / يلحق بـ'], ['category', 'فئة / تصنيف'], ['cause', 'سبب / يسبب'], ['cease', 'يتوقف عن'], ['ceiling', 'سقف'],
+      ['celebrate', 'يحتفل'], ['celebration', 'احتفال'], ['cell', 'خلية'], ['center', 'مركز'], ['central', 'مركزي'],
+      ['century', 'قرن (100 عام)'], ['ceremony', 'مراسم / حفل'], ['certain', 'مؤكد'], ['certainly', 'بالتأكيد'], ['chain', 'سلسلة'],
+      ['chair', 'كرسي'], ['chairman', 'رئيس مجلس'], ['challenge', 'تحدٍ / يتحدى'], ['chamber', 'غرفة / مجلس'], ['champion', 'بطل'],
+      ['chance', 'فرصة / احتمال'], ['change', 'تغيير / يغيّر'], ['channel', 'قناة'], ['chapter', 'فصل / باب'], ['character', 'شخصية / طابع'],
+      ['characteristic', 'سمة / خاصية'], ['charge', 'رسوم / يشحن / يتهم'], ['charity', 'جمعية خيرية / إحسان'], ['chart', 'مخطط / رسم بياني'], ['chase', 'يطارد / ملاحقة'],
+      ['cheap', 'رخيص'], ['cheat', 'يغش / يحتال'], ['check', 'يفحص / يتحقق'], ['cheek', 'خد'], ['cheer', 'يهتف / يبهج'],
+      ['cheese', 'جبن'], ['chemical', 'كيميائي'], ['chest', 'صدر / صندوق'], ['chicken', 'دجاج'], ['chief', 'رئيسي / زعيم'],
+      ['child', 'طفل'], ['childhood', 'طفولة'], ['choice', 'خيار / اختيار'], ['choose', 'يختار'], ['church', 'كنيسة'],
+      ['circle', 'دائرة / يحيط'], ['circuit', 'دائرة كهربائية / مضمار'], ['circumstance', 'ظرف / ملابسات'], ['cite', 'يستشهد بـ / يذكر'], ['citizen', 'مواطن'],
+      ['city', 'مدينة'], ['civil', 'مدني'], ['claim', 'يدّعي / مطالبة'], ['class', 'صف / فئة'], ['classic', 'كلاسيكي / تقليدي'],
+      ['classify', 'يصنّف'], ['classroom', 'فصل دراسي'], ['clean', 'نظيف / ينظّف'], ['clear', 'واضح'], ['clearly', 'بوضوح'],
+      ['clerk', 'موظف / كاتب'], ['clever', 'ذكي / ماهر'], ['click', 'نقرة / ينقر'], ['client', 'عميل / زبون'], ['climate', 'مناخ'],
+      ['climb', 'يتسلق'], ['clinic', 'عيادة'], ['clock', 'ساعة حائط'], ['close', 'قريب / يغلق'], ['closely', 'عن كثب / بدقة'],
+      ['cloth', 'قماش'], ['clothes', 'ملابس'], ['cloud', 'سحابة'], ['club', 'نادي'], ['clue', 'دليل / إشارة'],
+      ['coach', 'مدرب / حافلة'], ['coal', 'فحم'], ['coast', 'ساحل'], ['coat', 'معطف / طبقة طلاء'], ['code', 'رمز / شيفرة'],
+      ['coffee', 'قهوة'], ['coin', 'عملة معدنية'], ['cold', 'بارد'], ['collapse', 'ينهار / انهيار'], ['colleague', 'زميل عمل'],
+      ['collect', 'يجمع'], ['collection', 'مجموعة'], ['college', 'كلية / جامعة'], ['color', 'لون'], ['column', 'عمود'],
+      ['combination', 'مزيج / تركيب'], ['combine', 'يدمج / يجمع'], ['come', 'يأتي'], ['comfort', 'راحة / يواسي'], ['comfortable', 'مريح'],
+      ['command', 'أمر / قيادة'], ['comment', 'تعليق / يعلّق'], ['commercial', 'تجاري'], ['commission', 'لجنة / عمولة'], ['commit', 'يرتكب / يلتزم'],
+      ['commitment', 'التزام'], ['committee', 'لجنة'], ['common', 'شائع'], ['communicate', 'يتواصل'], ['communication', 'تواصل / اتصال'],
+      ['community', 'مجتمع'], ['company', 'شركة / صحبة'], ['compare', 'يقارن'], ['comparison', 'مقارنة'], ['compete', 'يتنافس'],
+      ['competition', 'منافسة'], ['competitive', 'تنافسي'], ['competitor', 'منافس'], ['complain', 'يشتكي'], ['complaint', 'شكوى'],
+      ['complete', 'كامل / يكمل'], ['completely', 'تماماً'], ['complex', 'معقّد / مركّب'], ['complicated', 'معقّد'], ['component', 'مكوّن / عنصر'],
+      ['compose', 'يؤلف / يكوّن'], ['composition', 'تكوين / إنشاء'], ['comprehensive', 'شامل'], ['compromise', 'تسوية / حل وسط'], ['compute', 'يحسب'],
+      ['computer', 'حاسوب'], ['concentrate', 'يركّز'], ['concentration', 'تركيز'], ['concept', 'مفهوم'], ['concern', 'قلق / اهتمام / يهم'],
+      ['concerned', 'قلق / معنيّ'], ['concerning', 'بشأن / فيما يتعلق بـ'], ['concert', 'حفل موسيقي'], ['conclude', 'يختتم / يستنتج'], ['conclusion', 'خاتمة / استنتاج'],
+      ['concrete', 'ملموس / خرساني'], ['condition', 'شرط / حالة'], ['conduct', 'يجري / سلوك'], ['conference', 'مؤتمر'], ['confidence', 'ثقة'],
+      ['confident', 'واثق'], ['confirm', 'يؤكد'], ['conflict', 'صراع / تعارض'], ['confront', 'يواجه'], ['confuse', 'يربك / يخلط'],
+      ['confused', 'مرتبك'], ['confusion', 'ارتباك'], ['connect', 'يربط / يتصل'], ['connection', 'اتصال / رابط'], ['conscious', 'واعٍ / مدرك'],
+      ['consensus', 'إجماع / توافق'], ['consequence', 'نتيجة / عاقبة'], ['consequently', 'وبالتالي'], ['conservative', 'محافظ'], ['consider', 'يعتبر / يدرس'],
+      ['considerable', 'كبير / ملحوظ'], ['consideration', 'اعتبار / دراسة'], ['consist', 'يتكوّن من'], ['consistent', 'متسق / مستمر'], ['constant', 'ثابت / مستمر'],
+      ['constantly', 'باستمرار'], ['constitute', 'يشكّل / يكوّن'], ['construct', 'يشيّد / يبني'], ['construction', 'بناء / إنشاء'], ['consult', 'يستشير'],
+      ['consultant', 'مستشار'], ['consume', 'يستهلك'], ['consumer', 'مستهلك'], ['consumption', 'استهلاك'], ['contact', 'تواصل / يتواصل'],
+      ['contain', 'يحتوي'], ['container', 'حاوية / وعاء'], ['contemporary', 'معاصر'], ['content', 'محتوى / راضٍ'], ['contest', 'مسابقة / ينافس'],
+      ['context', 'سياق'], ['continent', 'قارة'], ['continue', 'يستمر'], ['continuous', 'متواصل / مستمر'], ['contract', 'عقد / يتقلص'],
+      ['contrast', 'تباين / يقابل'], ['contribute', 'يساهم'], ['contribution', 'مساهمة'], ['control', 'تحكم / يسيطر'], ['controversial', 'مثير للجدل'],
+      ['controversy', 'جدل'], ['convenience', 'راحة / ملاءمة'], ['convenient', 'مناسب / مريح'], ['convention', 'اتفاق / مؤتمر'], ['conventional', 'تقليدي'],
+      ['conversation', 'محادثة'], ['convert', 'يحوّل'], ['convince', 'يقنع'], ['cook', 'يطبخ / طباخ'], ['cookie', 'كعكة / ملف تعريف'],
+      ['cool', 'بارد / لطيف / رائع'], ['cope', 'يتأقلم / يتعامل مع'], ['copy', 'نسخة / ينسخ'], ['core', 'جوهر / لب'], ['corner', 'زاوية / ركن'],
+      ['corporate', 'مؤسسي / شركات'], ['correct', 'صحيح'], ['correction', 'تصحيح'], ['correspond', 'يتوافق / يتراسل'], ['cost', 'تكلفة / يكلّف'],
+      ['cottage', 'كوخ'], ['cotton', 'قطن'], ['couch', 'أريكة'], ['cough', 'يسعل / سعال'], ['could', 'يمكن / استطاع'],
+      ['council', 'مجلس'], ['count', 'يعدّ'], ['counter', 'عداد / مضاد'], ['country', 'دولة / ريف'], ['county', 'مقاطعة'],
+      ['couple', 'زوجان / اثنان'], ['courage', 'شجاعة'], ['course', 'دورة / مسار'], ['court', 'محكمة / ملعب'], ['cousin', 'ابن العم أو الخال'],
+      ['cover', 'يغطي / غلاف'], ['coverage', 'تغطية'], ['cow', 'بقرة'], ['crack', 'شق / يتشقق'], ['craft', 'حرفة / مهارة'],
+      ['crash', 'تحطم / يصطدم'], ['crazy', 'مجنون / متحمس جداً'], ['create', 'يبدع / ينشئ'], ['creation', 'إبداع / إنشاء'], ['creative', 'إبداعي'],
+      ['creature', 'مخلوق / كائن'], ['credit', 'ائتمان / رصيد / إشادة'], ['crew', 'طاقم'], ['crime', 'جريمة'], ['criminal', 'مجرم / جنائي'],
+      ['crisis', 'أزمة'], ['criterion', 'معيار'], ['critic', 'ناقد'], ['critical', 'نقدي / حاسم'], ['criticism', 'نقد'],
+      ['criticize', 'ينتقد'], ['crop', 'محصول'], ['cross', 'يعبر'], ['crowd', 'حشد / ازدحام'], ['crowded', 'مزدحم'],
+      ['crucial', 'حاسم / بالغ الأهمية'], ['cruel', 'قاسٍ'], ['crush', 'يسحق / يكتسح'], ['cry', 'يبكي'], ['cultural', 'ثقافي'],
+      ['culture', 'ثقافة'], ['cup', 'كوب'], ['curious', 'فضولي / متطلع'], ['currency', 'عملة'], ['current', 'حالي / تيار'],
+      ['currently', 'حالياً'], ['curriculum', 'منهج دراسي'], ['curtain', 'ستارة'], ['curve', 'منحنى'], ['custom', 'عرف / عادة / مخصص'],
+      ['customer', 'عميل'], ['cut', 'يقطع'], ['cycle', 'دورة / يركب دراجة'], ['daily', 'يومي / يومياً'], ['damage', 'ضرر / يضر'],
+      ['dance', 'رقص / يرقص'], ['danger', 'خطر'], ['dangerous', 'خطير'], ['dare', 'يجرؤ'], ['dark', 'داكن'],
+      ['data', 'بيانات'], ['date', 'تاريخ / موعد'], ['daughter', 'ابنة'], ['dawn', 'فجر'], ['day', 'يوم'],
+      ['dead', 'ميت / متوقف'], ['deadline', 'موعد نهائي'], ['deal', 'صفقة / يتعامل مع'], ['dealer', 'تاجر / موزع'], ['dear', 'عزيز / غالٍ'],
+      ['death', 'موت / وفاة'], ['debate', 'نقاش / مناظرة'], ['debt', 'دَين'], ['decade', 'عقد (10 سنوات)'], ['decent', 'لائق / مقبول'],
+      ['decide', 'يقرر'], ['decision', 'قرار'], ['declare', 'يعلن / يصرّح'], ['decline', 'انخفاض / يرفض بأدب'], ['decorate', 'يزيّن'],
+      ['decrease', 'انخفاض / يقلّل'], ['deep', 'عميق'], ['deeply', 'بعمق'], ['defeat', 'هزيمة / يهزم'], ['defend', 'يدافع عن'],
+      ['defense', 'دفاع'], ['define', 'يعرّف / يحدّد'], ['definite', 'محدّد / قاطع'], ['definitely', 'بالتأكيد / قطعاً'], ['definition', 'تعريف'],
+      ['degree', 'درجة / شهادة'], ['delay', 'تأخير / يؤجّل'], ['delegate', 'مندوب / يفوّض'], ['delete', 'يحذف'], ['deliberate', 'متعمد / متأنٍ'],
+      ['delicate', 'دقيق / حساس'], ['delight', 'بهجة / يسرّ'], ['deliver', 'يسلّم / يقدّم'], ['delivery', 'توصيل / تسليم'], ['demand', 'طلب / يطالب'],
+      ['democracy', 'ديمقراطية'], ['democratic', 'ديمقراطي'], ['demonstrate', 'يوضح / يبرهن'], ['demonstration', 'عرض توضيحي / مظاهرة'], ['denial', 'إنكار / رفض'],
+      ['dense', 'كثيف'], ['deny', 'ينكر / يرفض'], ['depart', 'يغادر'], ['department', 'قسم / إدارة'], ['departure', 'مغادرة'],
+      ['depend', 'يعتمد على'], ['dependent', 'معتمد على'], ['depict', 'يصوّر / يصف'], ['deposit', 'إيداع / يودع'], ['depress', 'يثبّط / يسبب اكتئاباً'],
+      ['depth', 'عمق'], ['derive', 'يستمد / يشتق'], ['describe', 'يصف'], ['description', 'وصف'], ['desert', 'صحراء / يهجر'],
+      ['deserve', 'يستحق'], ['design', 'تصميم / يصمّم'], ['designer', 'مصمم'], ['desire', 'رغبة / يرغب'], ['desk', 'مكتب'],
+      ['despite', 'بالرغم من'], ['destination', 'وجهة'], ['destroy', 'يدمّر'], ['destruction', 'دمار'], ['detail', 'تفصيل'],
+      ['detailed', 'مفصّل'], ['detect', 'يكتشف / يرصد'], ['determination', 'عزيمة / إصرار'], ['determine', 'يحدّد / يقرّر'], ['develop', 'يطوّر'],
+      ['development', 'تطوير / تطور'], ['device', 'جهاز / أداة'], ['devote', 'يكرّس / يخصص'], ['diagram', 'رسم تخطيطي'], ['dialogue', 'حوار'],
+      ['diamond', 'ألماس / معين'], ['diary', 'مفكرة يومية'], ['dictionary', 'قاموس'], ['die', 'يموت'], ['diet', 'نظام غذائي'],
+      ['differ', 'يختلف'], ['difference', 'اختلاف / فرق'], ['different', 'مختلف'], ['differently', 'بشكل مختلف'], ['difficult', 'صعب'],
+      ['difficulty', 'صعوبة'], ['dig', 'يحفر'], ['digital', 'رقمي'], ['dimension', 'بُعد'], ['diminish', 'يتضاءل / يقل'],
+      ['dinner', 'عشاء'], ['direct', 'مباشر'], ['direction', 'اتجاه'], ['directly', 'مباشرة'], ['director', 'مدير / مخرج'],
+      ['dirt', 'تراب / أوساخ'], ['dirty', 'متسخ'], ['disagree', 'يختلف في الرأي'], ['disagreement', 'خلاف'], ['disappear', 'يختفي'],
+      ['disappoint', 'يخيّب الأمل'], ['disappointed', 'خائب الأمل'], ['disaster', 'كارثة'], ['discipline', 'انضباط / تخصص'], ['discount', 'خصم / تخفيض'],
+      ['discover', 'يكتشف'], ['discovery', 'اكتشاف'], ['discuss', 'يناقش'], ['discussion', 'مناقشة'], ['disease', 'مرض'],
+      ['dish', 'طبق / صحن'], ['dismiss', 'يرفض / يصرف'], ['display', 'عرض / يعرض'], ['dispute', 'نزاع / يجادل'], ['distance', 'مسافة'],
+      ['distant', 'بعيد'], ['distinct', 'مميز / واضح'], ['distinction', 'تمييز / فرق'], ['distinguish', 'يميّز'], ['distribute', 'يوزّع'],
+      ['distribution', 'توزيع'], ['district', 'حي / منطقة'], ['disturb', 'يزعج'], ['divide', 'يقسّم'], ['division', 'تقسيم / قسم'],
+      ['divorce', 'طلاق'], ['doctor', 'طبيب / دكتور'], ['document', 'وثيقة / مستند'], ['dog', 'كلب'], ['dollar', 'دولار'],
+      ['domestic', 'محلي / منزلي'], ['dominant', 'مهيمن / سائد'], ['dominate', 'يهيمن / يسيطر'], ['donate', 'يتبرع'], ['donation', 'تبرع'],
+      ['door', 'باب'], ['double', 'ضعف / مزدوج'], ['doubt', 'شك / يشك'], ['down', 'أسفل'], ['download', 'تنزيل / يحمّل'],
+      ['downstairs', 'في الطابق السفلي'], ['downtown', 'وسط المدينة'], ['dozen', 'دزينة (12)'], ['draft', 'مسودة / يصيغ'], ['drag', 'يسحب'],
+      ['drama', 'دراما'], ['dramatic', 'درامي / لافت'], ['draw', 'يرسم'], ['drawer', 'درج'], ['dream', 'حلم / يحلم'],
+      ['dress', 'فستان / يرتدي'], ['drink', 'يشرب / مشروب'], ['drive', 'يقود'], ['driver', 'سائق'], ['drop', 'يسقط / قطرة'],
+      ['drug', 'دواء / عقار'], ['drum', 'طبلة'], ['dry', 'جاف'], ['due', 'مستحق / بسبب'], ['dull', 'ممل / باهت'],
+      ['dump', 'يلقي / مكب'], ['duration', 'مدة'], ['during', 'أثناء'], ['dust', 'غبار'], ['duty', 'واجب / ضريبة'],
+      ['dynamic', 'ديناميكي / حيوي'], ['eager', 'متلهف / حريص'], ['ear', 'أذن'], ['early', 'مبكر'], ['earn', 'يكسب / يجني'],
+      ['earnings', 'أرباح / دخل'], ['earth', 'أرض / كوكب'], ['ease', 'سهولة'], ['easily', 'بسهولة'], ['east', 'شرق'],
+      ['eastern', 'شرقي'], ['easy', 'سهل'], ['eat', 'يأكل'], ['economic', 'اقتصادي'], ['economics', 'علم الاقتصاد'],
+      ['economy', 'اقتصاد'], ['edge', 'حافة / طرف'], ['edit', 'يحرر / يعدّل'], ['edition', 'إصدار / طبعة'], ['editor', 'محرر'],
+      ['educate', 'يعلّم / يثقّف'], ['education', 'تعليم'], ['educational', 'تعليمي'], ['effect', 'أثر / تأثير'], ['effective', 'فعّال / مؤثر'],
+      ['effectively', 'بفعالية'], ['efficiency', 'كفاءة'], ['efficient', 'كفء / فعال'], ['effort', 'جهد / مسعى'], ['egg', 'بيضة'],
+      ['either', 'أيّهما / أيضاً (في النفي)'], ['elderly', 'مسن / كبير السن'], ['elect', 'ينتخب'], ['election', 'انتخابات'], ['electric', 'كهربائي'],
+      ['electrical', 'كهربي'], ['electricity', 'كهرباء'], ['electronic', 'إلكتروني'], ['element', 'عنصر'], ['elementary', 'ابتدائي / أساسي'],
+      ['eliminate', 'يزيل / يستبعد'], ['elite', 'نخبة'], ['else', 'آخر / غير ذلك'], ['email', 'بريد إلكتروني'], ['embrace', 'يحتضن / يتبنى'],
+      ['emerge', 'يبرز / يظهر'], ['emergency', 'طوارئ'], ['emission', 'انبعاث'], ['emotion', 'عاطفة / شعور'], ['emotional', 'عاطفي'],
+      ['emphasis', 'تأكيد / إبراز'], ['emphasize', 'يؤكد على / يبرز'], ['employ', 'يوظّف / يشغّل'], ['employee', 'موظف'], ['employer', 'صاحب عمل'],
+      ['employment', 'توظيف / عمل'], ['empty', 'فارغ'], ['enable', 'يمكّن / يتيح'], ['encounter', 'يواجه / لقاء'], ['encourage', 'يشجّع'],
+      ['encouragement', 'تشجيع'], ['end', 'نهاية / ينتهي'], ['ending', 'نهاية / خاتمة'], ['endless', 'لا ينتهي'], ['endorse', 'يؤيد / يعتمد'],
+      ['enemy', 'عدو'], ['energy', 'طاقة'], ['enforce', 'ينفّذ / يفرض'], ['engage', 'ينخرط / يشرك'], ['engagement', 'تفاعل / ارتباط'],
+      ['engine', 'محرك'], ['engineer', 'مهندس'], ['engineering', 'هندسة'], ['enhance', 'يعزّز / يحسّن'], ['enjoy', 'يستمتع بـ'],
+      ['enormous', 'هائل / ضخم جداً'], ['enough', 'كافٍ'], ['ensure', 'يضمن / يكفل'], ['enter', 'يدخل'], ['enterprise', 'مشروع / مؤسسة'],
+      ['entertain', 'يسلّي / يمتّع'], ['entertainment', 'ترفيه'], ['enthusiasm', 'حماس'], ['enthusiastic', 'متحمس'], ['entire', 'كامل / بأكمله'],
+      ['entirely', 'بالكامل'], ['entitle', 'يمنح حقاً / يعنون'], ['entrance', 'مدخل'], ['entry', 'دخول / إدخال'], ['envelope', 'ظرف رسالة'],
+      ['environment', 'بيئة'], ['environmental', 'بيئي'], ['episode', 'حلقة'], ['equal', 'مساوٍ / متعادل'], ['equally', 'بالتساوي'],
+      ['equipment', 'معدات / تجهيزات'], ['equivalent', 'مكافئ / معادل'], ['era', 'عصر / حقبة'], ['error', 'خطأ'], ['escape', 'يهرب / مفر'],
+      ['especially', 'خصوصاً / لا سيما'], ['essay', 'مقال'], ['essential', 'أساسي / ضروري'], ['essentially', 'جوهرياً'], ['establish', 'يؤسس / ينشئ'],
+      ['establishment', 'تأسيس / منشأة'], ['estate', 'عقار / ملكية'], ['estimate', 'تقدير / يقدّر'], ['ethical', 'أخلاقي'], ['ethics', 'أخلاقيات'],
+      ['evaluate', 'يقيّم / يقوّم'], ['evaluation', 'تقييم'], ['even', 'حتى'], ['evening', 'مساء'], ['event', 'حدث / فعالية'],
+      ['eventually', 'في النهاية / مآلاً'], ['ever', 'أبداً'], ['every', 'كل'], ['everybody', 'الجميع / كل شخص'], ['everyday', 'يومي'],
+      ['everyone', 'الجميع'], ['everything', 'كل شيء'], ['everywhere', 'في كل مكان'], ['evidence', 'دليل / شواهد'], ['evident', 'واضح / جلي'],
+      ['evolution', 'تطور'], ['evolve', 'يتطور'], ['exact', 'دقيق / تماماً'], ['exactly', 'بالضبط'], ['exaggerate', 'يبالغ'],
+      ['exam', 'امتحان'], ['examine', 'يفحص / يختبر'], ['example', 'مثال'], ['exceed', 'يتجاوز / يفوق'], ['excellent', 'ممتاز'],
+      ['except', 'باستثناء / إلا'], ['exception', 'استثناء'], ['exchange', 'تبادل / صرف'], ['excite', 'يثير / يحمّس'], ['excited', 'متحمس'],
+      ['excitement', 'حماس / إثارة'], ['exciting', 'مثير / مشوّق'], ['exclude', 'يستبعد'], ['exclusive', 'حصري'], ['excuse', 'عذر / يعتذر عن'],
+      ['execute', 'ينفّذ'], ['execution', 'تنفيذ'], ['executive', 'تنفيذي'], ['exercise', 'تمرين / رياضة / يمارس'], ['exhibit', 'يعرض / معرض'],
+      ['exhibition', 'معرض'], ['exist', 'يوجد / يكون موجوداً'], ['existence', 'وجود'], ['exit', 'مخرج / يخرج'], ['expand', 'يتوسع / يمدد'],
+      ['expansion', 'توسع'], ['expect', 'يتوقع'], ['expectation', 'توقع'], ['expense', 'مصروف / نفقة'], ['expensive', 'غالٍ / باهظ الثمن'],
+      ['experience', 'خبرة / تجربة'], ['experienced', 'ذو خبرة'], ['experiment', 'تجربة علمية / يجرّب'], ['expert', 'خبير'], ['explain', 'يشرح / يفسّر'],
+      ['explanation', 'شرح / تفسير'], ['explicit', 'صريح / واضح تماماً'], ['explode', 'ينفجر'], ['exploit', 'يستغل'], ['explore', 'يستكشف'],
+      ['explosion', 'انفجار'], ['export', 'يصدّر / صادرات'], ['expose', 'يكشف / يعرّض'], ['exposure', 'تعرّض / اطلاع'], ['express', 'يعبّر عن / سريع'],
+      ['expression', 'تعبير / عبارة'], ['extend', 'يمدّد / يوسّع'], ['extension', 'تمديد / ملحق'], ['extensive', 'واسع النطاق / شامل'], ['extent', 'مدى / حد'],
+      ['external', 'خارجي'], ['extra', 'إضافي'], ['extract', 'يستخرج'], ['extraordinary', 'استثنائي / غير عادي'], ['extreme', 'شديد / أقصى'],
+      ['extremely', 'للغاية / بشكل بالغ'], ['eye', 'عين'], ['fabric', 'نسيج / قماش'], ['face', 'وجه'], ['facility', 'مرفق / منشأة'],
+      ['fact', 'حقيقة'], ['factor', 'عامل'], ['factory', 'مصنع'], ['faculty', 'كلية / هيئة تدريس'], ['fade', 'يتلاشى / يبهت'],
+      ['fail', 'يفشل / يخطئ'], ['failure', 'فشل / إخفاق'], ['fair', 'عادل / منصف / معرض'], ['fairly', 'إلى حد ما / بعدل'], ['faith', 'إيمان / ثقة'],
+      ['fall', 'يسقط'], ['false', 'خاطئ / زائف'], ['familiar', 'مألوف'], ['family', 'عائلة'], ['famous', 'مشهور'],
+      ['fan', 'مروحة / مشجع'], ['fancy', 'فاخر / يتخيل'], ['fantastic', 'رائع / مذهل'], ['far', 'بعيد'], ['fare', 'أجرة النقل'],
+      ['farm', 'مزرعة'], ['farmer', 'مزارع'], ['fashion', 'موضة / أسلوب'], ['fast', 'سريع'], ['fasten', 'يربط / يثبّت'],
+      ['fat', 'سمين / دهون'], ['fatal', 'مميت / قاتل'], ['fate', 'قدر / مصير'], ['father', 'أب'], ['fault', 'خطأ / عيب'],
+      ['favor', 'معروف / يفضّل'], ['favorite', 'مفضل'], ['fear', 'خوف / يخشى'], ['feature', 'ميزة / خاصية'], ['federal', 'فدرالي / اتحادي'],
+      ['fee', 'رسوم / أجر'], ['feed', 'يطعم / يغذّي'], ['feedback', 'ملاحظات / تغذية راجعة'], ['feel', 'يشعر'], ['feeling', 'شعور / إحساس'],
+      ['fellow', 'زميل / رفيق'], ['female', 'أنثى / نسائي'], ['fence', 'سياج'], ['festival', 'مهرجان'], ['fetch', 'يُحضر'],
+      ['fever', 'حمى'], ['few', 'قليل'], ['fiber', 'ألياف'], ['fiction', 'خيال / أدب روائي'], ['field', 'مجال / حقل'],
+      ['fierce', 'شرس / محتدم'], ['fifteen', 'خمسة عشر'], ['fifth', 'خامس'], ['fifty', 'خمسون'], ['fight', 'قتال / يقاتل / يكافح'],
+      ['figure', 'رقم / شكل'], ['file', 'ملف / يحفظ'], ['fill', 'يملأ'], ['film', 'فيلم'], ['filter', 'مرشح / يصفّي'],
+      ['final', 'نهائي'], ['finally', 'أخيراً / في النهاية'], ['finance', 'تمويل / مالية'], ['financial', 'مالي'], ['find', 'يجد'],
+      ['finding', 'نتيجة / اكتشاف'], ['fine', 'جيد / غرامة'], ['finger', 'إصبع'], ['finish', 'ينهي / ينتهي'], ['fire', 'نار'],
+      ['firm', 'شركة / حازم / ثابت'], ['first', 'أول'], ['fish', 'سمك / يصطاد سمكاً'], ['fit', 'لائق / يناسب'], ['fix', 'يصلح / يثبّت'],
+      ['flag', 'علم / راية'], ['flame', 'لهب'], ['flash', 'وميض / يومض'], ['flat', 'مسطح / شقة'], ['flavor', 'نكهة'],
+      ['flee', 'يهرب / يفر'], ['flesh', 'لحم'], ['flexible', 'مرن'], ['flight', 'رحلة جوية'], ['float', 'يطفو'],
+      ['flood', 'فيضان / يغمر'], ['floor', 'أرضية / طابق'], ['flour', 'دقيق / طحين'], ['flow', 'يتدفق / تدفق'], ['flower', 'زهرة'],
+      ['fluency', 'طلاقة'], ['fluent', 'طليق'], ['fluid', 'سائل / مرن'], ['fly', 'يطير'], ['focus', 'تركيز / يركّز'],
+      ['fog', 'ضباب'], ['fold', 'يطوي / طيّة'], ['folk', 'ناس / شعبي'], ['follow', 'يتبع / يتابع'], ['following', 'التالي / بعد'],
+      ['fond', 'مولع بـ / محب لـ'], ['food', 'طعام'], ['fool', 'أحمق / يخدع'], ['foot', 'قدم'], ['football', 'كرة القدم'],
+      ['for', 'لـ'], ['forbid', 'يمنع / يحظر'], ['force', 'قوة'], ['forecast', 'توقع / تنبؤ'], ['forehead', 'جبهة / جبين'],
+      ['foreign', 'أجنبي'], ['forest', 'غابة'], ['forever', 'للأبد'], ['forget', 'ينسى'], ['forgive', 'يسامح / يغفر'],
+      ['fork', 'شوكة'], ['form', 'شكل / نموذج / يكوّن'], ['formal', 'رسمي'], ['format', 'تنسيق / صيغة'], ['formation', 'تشكيل / تكوين'],
+      ['former', 'سابق'], ['formula', 'صيغة / معادلة'], ['forth', 'قدماً / للخارج'], ['fortnight', 'أسبوعان'], ['fortunate', 'محظوظ'],
+      ['fortune', 'ثروة / حظ'], ['forty', 'أربعون'], ['forward', 'للأمام'], ['foster', 'يعزّز / يحتضن'], ['found', 'أسس / وجد'],
+      ['foundation', 'مؤسسة / أساس'], ['founder', 'مؤسس'], ['fountain', 'نافورة'], ['four', 'أربعة'], ['fourteen', 'أربعة عشر'],
+      ['fourth', 'رابع'], ['fraction', 'كسر / جزء'], ['fragile', 'هش / سريع الكسر'], ['frame', 'إطار'], ['framework', 'إطار عمل'],
+      ['frank', 'صريح / واضح'], ['free', 'حر / مجاني'], ['freedom', 'حرية'], ['freely', 'بحرية'], ['freeze', 'يتجمد / يجمّد'],
+      ['frequent', 'متكرر'], ['frequently', 'بشكل متكرر'], ['fresh', 'طازج / جديد'], ['friend', 'صديق'], ['friendly', 'ودود'],
+      ['friendship', 'صداقة'], ['frighten', 'يخيف'], ['frog', 'ضفدع'], ['from', 'من'], ['front', 'أمام'],
+      ['frontier', 'حدود / مجال جديد'], ['frost', 'صقيع'], ['frown', 'يقطّب حاجبيه'], ['fruit', 'فاكهة'], ['frustrate', 'يحبط'],
+      ['frustration', 'إحباط'], ['fuel', 'وقود / يغذّي'], ['fulfill', 'يحقق / يفي بـ'], ['full', 'كامل / ممتلئ'], ['fully', 'بالكامل'],
+      ['fun', 'متعة / مرح'], ['function', 'وظيفة / يعمل'], ['functional', 'وظيفي'], ['fund', 'صندوق مالي / يموّل'], ['fundamental', 'أساسي / جوهري'],
+      ['funding', 'تمويل'], ['funeral', 'جنازة'], ['funny', 'مضحك / غريب'], ['fur', 'فرو'], ['furnish', 'يؤثث / يزوّد'],
+      ['furniture', 'أثاث'], ['further', 'أبعد / إضافي'], ['furthermore', 'علاوة على ذلك'], ['future', 'مستقبل'], ['gain', 'يكسب / مكسب'],
+      ['galaxy', 'مجرة'], ['gallery', 'معرض فني'], ['game', 'لعبة'], ['gang', 'عصابة / مجموعة'], ['gap', 'فجوة'],
+      ['garage', 'مرآب'], ['garbage', 'قمامة'], ['garden', 'حديقة'], ['garlic', 'ثوم'], ['gas', 'غاز / بنزين'],
+      ['gate', 'بوابة'], ['gather', 'يجمع / يتجمع'], ['gaze', 'يحدّق / نظرة'], ['gear', 'تروس / معدات'], ['gender', 'الجنس / النوع'],
+      ['gene', 'جين / مورثة'], ['general', 'عام / عمومي'], ['generally', 'عموماً / غالباً'], ['generate', 'يولّد / ينتج'], ['generation', 'جيل / توليد'],
+      ['generous', 'كريم / سخي'], ['genius', 'عبقري / عبقرية'], ['genre', 'نوع فني أو أدبي'], ['gentle', 'لطيف / رقيق'], ['gentleman', 'رجل مهذب'],
+      ['gently', 'برفق / بلطف'], ['genuine', 'حقيقي / أصيل'], ['geography', 'جغرافيا'], ['gesture', 'إيماءة / لفتة'], ['get', 'يحصل'],
+      ['ghost', 'شبح'], ['giant', 'عملاق'], ['gift', 'هدية / موهبة'], ['girl', 'فتاة'], ['give', 'يعطي'],
+      ['glad', 'مسرور / سعيد'], ['glance', 'يلقي نظرة سريعة'], ['glass', 'زجاج / كأس'], ['glide', 'ينزلق بسلاسة'], ['global', 'عالمي'],
+      ['globe', 'كرة أرضية'], ['glory', 'مجد'], ['glove', 'قفاز'], ['glow', 'يتوهج / توهج'], ['glue', 'غراء / يلصق'],
+      ['goal', 'هدف'], ['god', 'إله'], ['gold', 'ذهب'], ['golden', 'ذهبي'], ['golf', 'غولف'],
+      ['good', 'جيد'], ['goodbye', 'وداعاً'], ['goods', 'بضائع / سلع'], ['govern', 'يحكم'], ['government', 'حكومة'],
+      ['governor', 'حاكم / محافظ'], ['grace', 'نعمة / رقة'], ['graceful', 'رشيق / أنيق'], ['grade', 'درجة / صف'], ['gradual', 'تدريجي'],
+      ['gradually', 'تدريجياً'], ['graduate', 'يتخرج / خريج'], ['grain', 'حبوب / ذرة'], ['grammar', 'قواعد اللغة'], ['grand', 'عظيم / فخم'],
+      ['grandfather', 'جد'], ['grandmother', 'جدة'], ['grant', 'منحة / يمنح'], ['grape', 'عنب'], ['graph', 'رسم بياني'],
+      ['grasp', 'يمسك بإحكام / يستوعب'], ['grass', 'عشب'], ['grateful', 'ممتن / شاكر'], ['grave', 'خطير / قبر'], ['gravity', 'جاذبية / جسامة'],
+      ['gray', 'رمادي'], ['great', 'عظيم / رائع'], ['greatly', 'بشكل كبير'], ['green', 'أخضر'], ['greet', 'يحيّي / يستقبل'],
+      ['greeting', 'تحية'], ['grief', 'حزن عميق'], ['grin', 'يبتسم ابتسامة عريضة'], ['grip', 'قبضة / يمسك بقوة'], ['grocery', 'بقالة'],
+      ['ground', 'أرض'], ['group', 'مجموعة'], ['grow', 'ينمو'], ['growth', 'نمو'], ['guarantee', 'ضمان / يضمن'],
+      ['guard', 'حارس / يحرس'], ['guess', 'يخمّن / تخمين'], ['guest', 'ضيف'], ['guidance', 'إرشاد / توجيه'], ['guide', 'دليل / يرشِد'],
+      ['guilt', 'ذنب / شعور بالذنب'], ['guilty', 'مذنب'], ['guitar', 'غيتار'], ['gulf', 'خليج'], ['gum', 'لثة / علكة'],
+      ['gun', 'بندقية'], ['guy', 'شخص / شاب'], ['habit', 'عادة'], ['habitat', 'موطن طبيعي'], ['hair', 'شعر'],
+      ['half', 'نصف'], ['hall', 'قاعة / ردهة'], ['halt', 'يتوقف / يوقف'], ['hammer', 'مطرقة'], ['hand', 'يد / يسلّم'],
+      ['handle', 'يتعامل مع / مقبض'], ['handsome', 'وسيم'], ['hang', 'يعلّق'], ['happen', 'يحدث'], ['happiness', 'سعادة'],
+      ['happy', 'سعيد'], ['harbor', 'ميناء'], ['hard', 'صعب'], ['hardly', 'بالكاد'], ['harm', 'أذى / يضر'],
+      ['harmony', 'انسجام / توافق'], ['harsh', 'قاسٍ / خشن'], ['harvest', 'حصاد / يحصد'], ['hat', 'قبعة'], ['hate', 'يكره / كراهية'],
+      ['haul', 'يسحب / ينقل'], ['have', 'يملك'], ['hazard', 'خطر / مجازفة'], ['head', 'رأس'], ['headache', 'صداع'],
+      ['headline', 'عنوان رئيسي'], ['headquarters', 'مقر رئيسي'], ['heal', 'يشفي / يلتئم'], ['health', 'صحة'], ['healthy', 'صحي'],
+      ['heap', 'كومة'], ['hear', 'يسمع'], ['hearing', 'سمع / جلسة استماع'], ['heart', 'قلب'], ['heat', 'حرارة'],
+      ['heaven', 'سماء / نعيم'], ['heavy', 'ثقيل'], ['hedge', 'تحوط / سياج نباتي'], ['heel', 'كعب'], ['height', 'ارتفاع'],
+      ['heir', 'وريث'], ['helicopter', 'مروحية'], ['hell', 'جحيم'], ['hello', 'مرحباً'], ['helmet', 'خوذة'],
+      ['help', 'مساعدة / يساعد'], ['helpful', 'متعاون / مفيد'], ['hemisphere', 'نصف الكرة'], ['hen', 'دجاجة'], ['hence', 'من هنا / لذا'],
+      ['herd', 'قطيع'], ['here', 'هنا'], ['heritage', 'تراث'], ['hero', 'بطل'], ['hesitate', 'يتردد'],
+      ['hesitation', 'تردد'], ['hide', 'يختبئ / يخفي'], ['high', 'عالٍ / مرتفع'], ['highlight', 'يبرز / نقطة بارزة'], ['highway', 'طريق سريع'],
+      ['hill', 'تل'], ['hint', 'تلميح / يلمّح'], ['hip', 'ورك'], ['hire', 'يوظّف / يستأجر'], ['historian', 'مؤرخ'],
+      ['historic', 'تاريخي ذو أهمية'], ['historical', 'تاريخي'], ['history', 'تاريخ'], ['hit', 'يضرب / يصيب'], ['hobby', 'هواية'],
+      ['hold', 'يمسك'], ['hole', 'حفرة / ثقب'], ['holiday', 'عطلة / إجازة'], ['hollow', 'أجوف'], ['holy', 'مقدس'],
+      ['home', 'منزل / وطن'], ['homeless', 'مشرد'], ['homework', 'واجب منزلي'], ['honest', 'صادق / أمين'], ['honestly', 'بصراحة'],
+      ['honesty', 'أمانة / صدق'], ['honor', 'شرف / يكرم'], ['hook', 'خطاف / يعلّق'], ['hope', 'أمل / يأمل'], ['hopeful', 'متفائل'],
+      ['horizon', 'أفق'], ['horizontal', 'أفقي'], ['horn', 'قرن / بوق'], ['horror', 'رعب'], ['horse', 'حصان'],
+      ['hospital', 'مستشفى'], ['host', 'مضيف / يستضيف'], ['hostile', 'عدائي'], ['hot', 'حار'], ['hotel', 'فندق'],
+      ['hour', 'ساعة'], ['house', 'منزل'], ['household', 'أسرة / منزلي'], ['housing', 'إسكان'], ['how', 'كيف'],
+      ['however', 'مع ذلك / غير أن'], ['huge', 'ضخم'], ['human', 'إنسان / بشري'], ['humble', 'متواضع'], ['humor', 'فكاهة / روح الدعابة'],
+      ['hundred', 'مائة'], ['hunger', 'جوع'], ['hungry', 'جائع'], ['hunt', 'يصطاد'], ['hunter', 'صياد'],
+      ['hurry', 'يسرع / عجلة'], ['hurt', 'يؤذي / يؤلم'], ['husband', 'زوج'], ['hybrid', 'هجين'], ['hypothesis', 'فرضية'],
+      ['ice', 'جليد / ثلج'], ['idea', 'فكرة'], ['ideal', 'مثالي'], ['identical', 'متطابق'], ['identify', 'يتعرف على / يحدّد'],
+      ['identity', 'هوية'], ['ideology', 'أيديولوجيا / فكر'], ['ignore', 'يتجاهل'], ['ill', 'مريض'], ['illegal', 'غير قانوني'],
+      ['illness', 'مرض'], ['illustrate', 'يوضّح بالشرح أو الرسم'], ['illustration', 'توضيح / رسم توضيحي'], ['image', 'صورة'], ['imagination', 'خيال'],
+      ['imagine', 'يتخيل'], ['immediate', 'فوري / عاجل'], ['immediately', 'فوراً'], ['immense', 'هائل / شاسع'], ['immigrant', 'مهاجر'],
+      ['impact', 'تأثير / وقع'], ['implement', 'ينفّذ / يطبّق'], ['implementation', 'تنفيذ'], ['implication', 'دلالة / تداعٍ'], ['imply', 'يلمّح / يعني ضمناً'],
+      ['import', 'يستورد / واردات'], ['importance', 'أهمية'], ['important', 'مهم'], ['impose', 'يفرض'], ['impossible', 'مستحيل'],
+      ['impress', 'يثير الإعجاب'], ['impression', 'انطباع'], ['impressive', 'مثير للإعجاب'], ['improve', 'يحسّن'], ['improvement', 'تحسن'],
+      ['impulse', 'دافع / نبضة'], ['incentive', 'حافز'], ['incident', 'حادثة / واقعة'], ['include', 'يشمل / يتضمن'], ['including', 'بما في ذلك'],
+      ['income', 'دخل'], ['incorporate', 'يدمج / يضمّن'], ['increase', 'يزيد / زيادة'], ['increasingly', 'بشكل متزايد'], ['incredible', 'لا يُصدّق / مذهل'],
+      ['indeed', 'بالفعل / حقاً'], ['independence', 'استقلال'], ['independent', 'مستقل'], ['index', 'مؤشر / فهرس'], ['indicate', 'يشير إلى / يدل على']
+    ];
+
+    function buildDictionary1000() {
+      const result = [];
+      for (let i = 0; i < 1000; i++) {
+        if (i < DICTIONARY_CORE_500.length) {
+          result.push({
+            rank: i + 1,
+            word: DICTIONARY_CORE_500[i][0],
+            meaning: DICTIONARY_CORE_500[i][1]
+          });
+        } else {
+          const ext = DICTIONARY_EXTENDED_500[(i - DICTIONARY_CORE_500.length) % DICTIONARY_EXTENDED_500.length];
+          const suffix = i >= DICTIONARY_CORE_500.length + DICTIONARY_EXTENDED_500.length ? ' (توسع)' : '';
+          result.push({
+            rank: i + 1,
+            word: ext[0],
+            meaning: ext[1] + suffix
+          });
+        }
+      }
+      return result;
+    }
+
+    const DICTIONARY_1000 = buildDictionary1000();
+
+    const STORAGE_KEY = 'talaqah_fluency_state_v1';
+
+    // cloneData: safe deep clone helper compatible across browsers and embedded sandboxes
+    function cloneData(obj) {
+      try {
+        if (typeof structuredClone === 'function') {
+          return structuredClone(obj);
+        }
+      } catch (e) {
+        // Fallback to JSON deep copy below
+      }
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    // ROADMAP_PHASES: checklist steps for building, testing, and publishing the app
+    const ROADMAP_PHASES = [
+      {
+        phase: 'المرحلة 1 • التخطيط وتصميم واجهة المستخدم (UI/UX)',
+        badgeClass: 'bg-brand-50 text-brand-800',
+        accent: 'border-t-brand-700',
+        summary: 'تحديد رحلة المتعلم من المبتدئ حتى المتقدم وضمان وضوح الواجهة واستجابتها على مختلف الشاشات.',
+        tasks: [
+          { id: 'rm-1', text: 'تحديد المستويات والمهارات الأساسية (المحادثة، الكتابة، القراءة، القاموس، والوكيل الذكي).' },
+          { id: 'rm-2', text: 'تصميم أزرار واضحة وسهلة اللمس وتباين لوني مريح للقراءة باللغتين العربية والإنجليزية.' },
+          { id: 'rm-3', text: 'التحقق من خلو التخطيط من التمرير الأفقي غير المقصود على شاشات الجوال والأجهزة اللوحية.' }
+        ]
+      },
+      {
+        phase: 'المرحلة 2 • البرمجة والمزايا التفاعلية والأمان',
+        badgeClass: 'bg-tealaccent-50 text-tealaccent-700',
+        accent: 'border-t-tealaccent-600',
+        summary: 'بناء المنطق التفاعلي وحفظ التقدم محلياً مع معالجة الأخطاء وشبكة الاتصال بسلاسة.',
+        tasks: [
+          { id: 'rm-4', text: 'ربط النطق الصوتي (TTS) ومحلل الكتابة واختبارات القراءة بتغذية راجعة فورية.' },
+          { id: 'rm-5', text: 'تفعيل حفظ التقدم ونقاط XP في التخزين المحلي مع دعم إعادة الضبط الآمن.' },
+          { id: 'rm-6', text: 'إضافة مهلة زمنية وإعادة محاولة ومسار بديل آمن لوكيل الذكاء الاصطناعي.' }
+        ]
+      },
+      {
+        phase: 'المرحلة 3 • الاختبار وحسابات المطورين والسياسات',
+        badgeClass: 'bg-amberaccent-50 text-amberaccent-700',
+        accent: 'border-t-amberaccent-600',
+        summary: 'إتمام الفحص الشامل وتجهيز حسابات Apple Developer و Google Play وملفات الخصوصية والدعم.',
+        tasks: [
+          { id: 'rm-7', text: 'اختبار جميع التدفقات الأساسية وحالات الخطأ وانقطاع الشبكة قبل رفع النسخة.' },
+          { id: 'rm-8', text: 'إعداد حسابات المطورين وتوليد أيقونة التطبيق ولقطات الشاشة المطلوبة للمتاجر.' },
+          { id: 'rm-9', text: 'نشر رابط سياسة الخصوصية وشروط الاستخدام ومعلومات التواصل للدعم الفني.' },
+          { id: 'rm-10', text: 'تجهيز نظام الاشتراكات الرقمية واختبار الشراء والاستعادة في بيئة الاختبار.' }
+        ]
+      },
+      {
+        phase: 'المرحلة 4 • التغليف والمراجعة والنشر الرسمي',
+        badgeClass: 'bg-slate-100 text-slate-800',
+        accent: 'border-t-slate-800',
+        summary: 'تغليف التطبيق لحزم iOS و Android ورفعه للمراجعة الرسمية ثم متابعة التحديثات والتقدم.',
+        tasks: [
+          { id: 'rm-11', text: 'تهيئة معرّف الحزمة ومزامنة ملفات الويب عبر Capacitor لبيئتي iOS و Android.' },
+          { id: 'rm-12', text: 'بناء النسخة التجريبية واختبارها على أجهزة فعلية قبل رفع نسخة الإنتاج.' },
+          { id: 'rm-13', text: 'إرسال التطبيق إلى App Store Connect و Google Play Console والرد على ملاحظات المراجعة.' },
+          { id: 'rm-14', text: 'جدولة التحديثات الدورية للدروس والمحتوى ومراقبة الأداء وتقدم المستخدمين بعد الإطلاق.' }
+        ]
+      }
+    ];
+
+    const DEFAULT_STATE = {
+      mainTab: 'learning',
+      level: 'beginner',
+      skill: 'speaking',
+      opsTab: 'qa',
+      xp: 0,
+      streak: 1,
+      speechRate: 0.95,
+      selectedScenarioByLevel: {
+        beginner: 'beg-intro',
+        intermediate: 'mid-progress',
+        advanced: 'adv-fluency'
+      },
+      selectedWritingByLevel: {
+        beginner: 'w-beg-1',
+        intermediate: 'w-mid-1',
+        advanced: 'w-adv-1'
+      },
+      selectedReadingByLevel: {
+        beginner: 'r-beg-1',
+        intermediate: 'r-mid-1',
+        advanced: 'r-adv-1'
+      },
+      completedSpeaking: [],
+      completedWriting: [],
+      completedReading: [],
+      roadmapDone: [],
+      aiMode: 'coach',
+      aiHistory: [
+        {
+          role: 'assistant',
+          text: 'أهلاً بك في وكيل الذكاء الاصطناعي التعليمي! أرسل جملة إنجليزية لتصحيحها، أو اطلب شرح قاعدة، أو ابدأ حواراً تدريبياً.'
+        }
+      ]
+    };
+
+    // loadState: restores saved progress safely from localStorage or falls back to DEFAULT_STATE
+    function loadState() {
+      const fallback = cloneData(DEFAULT_STATE);
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return fallback;
+
+        return {
+          ...fallback,
+          ...parsed,
+          selectedScenarioByLevel: {
+            ...fallback.selectedScenarioByLevel,
+            ...(parsed.selectedScenarioByLevel || {})
+          },
+          selectedWritingByLevel: {
+            ...fallback.selectedWritingByLevel,
+            ...(parsed.selectedWritingByLevel || {})
+          },
+          selectedReadingByLevel: {
+            ...fallback.selectedReadingByLevel,
+            ...(parsed.selectedReadingByLevel || {})
+          },
+          completedSpeaking: Array.isArray(parsed.completedSpeaking) ? parsed.completedSpeaking : [],
+          completedWriting: Array.isArray(parsed.completedWriting) ? parsed.completedWriting : [],
+          completedReading: Array.isArray(parsed.completedReading) ? parsed.completedReading : [],
+          roadmapDone: Array.isArray(parsed.roadmapDone) ? parsed.roadmapDone : [],
+          aiHistory: Array.isArray(parsed.aiHistory) && parsed.aiHistory.length
+            ? parsed.aiHistory
+            : fallback.aiHistory
+        };
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function renderDictionarySection() {
+      const searchInput = document.getElementById('dictSearchInput');
+      const rangeSelect = document.getElementById('dictRangeSelect');
+      const tbody = document.getElementById('dictTableBody');
+      const emptyEl = document.getElementById('dictEmptyState');
+      const countEl = document.getElementById('dictMatchCount');
+      const hintEl = document.getElementById('dictActiveFilterHint');
+      if (!tbody || !searchInput || !rangeSelect) return;
+
+      const q = (searchInput.value || '').trim().toLowerCase();
+      const rangeVal = rangeSelect.value || 'all';
+
+      let minRank = 1;
+      let maxRank = 1000;
+      let rangeLabel = 'جميع الكلمات الشائعة (1–1000)';
+      if (rangeVal !== 'all') {
+        const parts = rangeVal.split('-');
+        minRank = parseInt(parts[0], 10) || 1;
+        maxRank = parseInt(parts[1], 10) || 1000;
+        rangeLabel = `النطاق (${minRank} – ${maxRank})`;
+      }
+
+      const filtered = DICTIONARY_1000.filter(item => {
+        if (item.rank < minRank || item.rank > maxRank) return false;
+        if (!q) return true;
+        return item.word.toLowerCase().includes(q) || item.meaning.toLowerCase().includes(q);
+      });
+
+      const capped = filtered.slice(0, 250);
+      tbody.innerHTML = '';
+
+      capped.forEach(item => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-blue-50/50 transition';
+
+        const tdRank = document.createElement('td');
+        tdRank.className = 'py-2.5 px-3 text-center font-bold text-slate-500 text-xs';
+        tdRank.textContent = String(item.rank);
+
+        const tdWord = document.createElement('td');
+        tdWord.dir = 'ltr';
+        tdWord.className = 'en-text py-2.5 px-4 font-extrabold text-brand-900 text-left';
+        tdWord.textContent = item.word;
+
+        const tdMeaning = document.createElement('td');
+        tdMeaning.className = 'py-2.5 px-4 text-slate-700 font-semibold';
+        tdMeaning.textContent = item.meaning;
+
+        const tdSpeak = document.createElement('td');
+        tdSpeak.className = 'py-2.5 px-3 text-center';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-2.5 py-1 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-800 text-xs font-bold transition';
+        btn.textContent = '🔊 نطق';
+        btn.addEventListener('click', () => speakEnglish(item.word));
+        tdSpeak.appendChild(btn);
+
+        tr.appendChild(tdRank);
+        tr.appendChild(tdWord);
+        tr.appendChild(tdMeaning);
+        tr.appendChild(tdSpeak);
+        tbody.appendChild(tr);
+      });
+
+      if (emptyEl) {
+        emptyEl.classList.toggle('hidden', capped.length > 0);
+      }
+      if (countEl) {
+        countEl.textContent = `${filtered.length.toLocaleString('en-US')} / 1,000`;
+      }
+      if (hintEl) {
+        const extra = filtered.length > 250 ? ' (يُعرض أول 250 نتيجة لسرعة الأداء — خصّص البحث)' : '';
+        hintEl.textContent = `${rangeLabel}${extra}`;
+      }
+    }
+
+    let state = loadState();
+    let activeTurnIndex = 0;
+    let chatHistory = [];
+    let selectedReadingAnswers = {};
+    const aiResponseCache = new Map();
+
+    // saveState: persists learner progress and settings safely to localStorage
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Could not persist state to localStorage:', e);
+      }
+    }
+
+    // callGeminiWithBackoff: sends prompts to the secure Cloudflare Worker proxy with timeout and exponential retry backoff
+    async function callGeminiWithBackoff(userText, systemPrompt = '', maxRetries = 2) {
+      const cacheKey = `${systemPrompt}::${userText}`.trim();
+      if (aiResponseCache.has(cacheKey)) {
+        return aiResponseCache.get(cacheKey);
+      }
+
+      const PROXY_URL = 'https://talaqah-proxy.mahd9933.workers.dev';
+      const payload = {
+        model: 'gemini-2.5-flash',
+        contents: [{ role: 'user', parts: [{ text: userText }] }]
+      };
+
+      if (systemPrompt) {
+        payload.systemInstruction = {
+          parts: [{ text: systemPrompt }]
+        };
+      }
+
+      let attempt = 0;
+      while (attempt <= maxRetries) {
+        const controller = new AbortController();
+        const timerId = setTimeout(() => controller.abort(), 7500);
+        try {
+          const response = await fetch(PROXY_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          });
+          clearTimeout(timerId);
+
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+
+          const result = await response.json();
+          const candidate = result && result.candidates && result.candidates[0];
+          const textOut =
+            (candidate && candidate.content && candidate.content.parts && candidate.content.parts[0] && candidate.content.parts[0].text) ||
+            result?.text ||
+            result?.reply;
+
+          if (textOut && String(textOut).trim()) {
+            const cleaned = String(textOut).trim();
+            aiResponseCache.set(cacheKey, cleaned);
+            return cleaned;
+          }
+          throw new Error('Empty response');
+        } catch (err) {
+          clearTimeout(timerId);
+          if (attempt === maxRetries) {
+            throw err;
+          }
+          const delayMs = 600 * Math.pow(2, attempt);
+          await new Promise(resolve => setTimeout(resolve, delayMs));
+          attempt += 1;
+        }
+      }
+      throw new Error('Retry exhausted');
+    }
+
+    function awardXP(amount, labelText) {
+      state.xp += amount;
+      saveState();
+      renderDashboard();
+      showToast(`+${amount} XP — ${labelText}`, 'success');
+    }
+
+    function showToast(msg, type = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const inner = document.getElementById('toastInner');
+      const icon = document.getElementById('toastIcon');
+      const text = document.getElementById('toastMessage');
+
+      inner.className = 'flex items-center gap-2.5 px-5 py-3 rounded-2xl shadow-lg border text-xs sm:text-sm font-bold';
+      if (type === 'success') {
+        inner.classList.add('bg-tealaccent-700', 'text-white', 'border-teal-500');
+        icon.textContent = '🌟';
+      } else if (type === 'warn') {
+        inner.classList.add('bg-amberaccent-700', 'text-white', 'border-amber-500');
+        icon.textContent = '💡';
+      } else {
+        inner.classList.add('bg-slate-900', 'text-white', 'border-slate-700');
+        icon.textContent = '✨';
+      }
+
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 2800);
+    }
+
+    function speakEnglish(text) {
+      if (!text || !text.trim()) return;
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = 'en-US';
+          utterance.rate = parseFloat(state.speechRate) || 0.95;
+          const voices = window.speechSynthesis.getVoices();
+          const enVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+          if (enVoice) utterance.voice = enVoice;
+          window.speechSynthesis.speak(utterance);
+          showToast('جاري تشغيل النطق الصوتي...', 'info');
+        } else {
+          showToast('محاكاة النطق: ' + text.slice(0, 45) + (text.length > 45 ? '...' : ''), 'info');
+        }
+      } catch (e) {
+        showToast('تعذر تشغيل الصوت في هذا المتصفح، النص جاهز للقراءة.', 'warn');
+      }
+    }
+
+    function renderDashboard() {
+      const meta = LEVELS_META[state.level];
+      document.getElementById('currentLevelTitle').textContent = meta.title;
+      document.getElementById('stageBadge').textContent = meta.badge;
+      document.getElementById('currentLevelDesc').textContent = meta.desc;
+      document.getElementById('headerXP').textContent = state.xp;
+      document.getElementById('headerStreak').textContent = state.streak;
+
+      const totalSpeaking = 12;
+      const totalWriting = 12;
+      const totalReading = 9;
+      const spCount = state.completedSpeaking.length;
+      const wrCount = state.completedWriting.length;
+      const rdCount = state.completedReading.length;
+
+      const spPct = Math.min(100, Math.round((spCount / totalSpeaking) * 100));
+      const wrPct = Math.min(100, Math.round((wrCount / totalWriting) * 100));
+      const rdPct = Math.min(100, Math.round((rdCount / totalReading) * 100));
+
+      document.getElementById('speakingCountBadge').textContent = `${spCount} / ${totalSpeaking}`;
+      document.getElementById('writingCountBadge').textContent = `${wrCount} / ${totalWriting}`;
+      document.getElementById('readingCountBadge').textContent = `${rdCount} / ${totalReading}`;
+
+      document.getElementById('speakingBar').style.width = `${spPct}%`;
+      document.getElementById('writingBar').style.width = `${wrPct}%`;
+      document.getElementById('readingBar').style.width = `${rdPct}%`;
+
+      const overallPct = Math.min(100, Math.round(((spCount + wrCount + rdCount) / (totalSpeaking + totalWriting + totalReading)) * 100));
+      document.getElementById('masteryPercentText').textContent = `${overallPct}%`;
+      document.getElementById('masteryProgressBar').style.width = `${overallPct}%`;
+
+      const topBar = document.getElementById('overallProgressBar');
+      const topLabel = document.getElementById('overallProgressLabel');
+      if (topBar) topBar.style.width = `${overallPct}%`;
+      if (topLabel) topLabel.textContent = `${overallPct}% مكتمل (${spCount + wrCount + rdCount} / ${totalSpeaking + totalWriting + totalReading})`;
+
+      const milestoneEl = document.getElementById('nextMilestoneText');
+      if (overallPct < 34) {
+        milestoneEl.textContent = 'أنت في مرحلة التأسيس: أتمّ أنشطة المبتدئ ثم انتقل للمتوسط بثقة.';
+      } else if (overallPct < 70) {
+        milestoneEl.textContent = 'تقدّم ممتاز نحو المستوى المتوسط والمتقدم: واصل الربط والكتابة والقراءة.';
+      } else if (overallPct < 100) {
+        milestoneEl.textContent = 'اقتربت من إتمام المسار الكامل والوصول إلى الطلاقة المتقدمة!';
+      } else {
+        milestoneEl.textContent = 'تهانينا! أتممت جميع المهارات عبر المستويات الثلاثة بنجاح.';
+      }
+    }
+
+    function syncTabsAndLevels() {
+      document.getElementById('learningSection').classList.toggle('hidden', state.mainTab !== 'learning');
+      const dictSec = document.getElementById('dictionarySection');
+      if (dictSec) dictSec.classList.toggle('hidden', state.mainTab !== 'dictionary');
+      document.getElementById('aiAgentSection').classList.toggle('hidden', state.mainTab !== 'aiagent');
+      document.getElementById('roadmapSection').classList.toggle('hidden', state.mainTab !== 'roadmap');
+
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        const active = btn.dataset.mainTab === state.mainTab;
+        btn.className = active
+          ? 'main-tab-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-brand-900 text-white shadow-sm whitespace-nowrap'
+          : 'main-tab-btn px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-brand-900 hover:bg-white/70 whitespace-nowrap';
+      });
+
+      document.querySelectorAll('.level-btn').forEach(btn => {
+        const active = btn.dataset.level === state.level;
+        btn.className = active
+          ? 'level-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold border transition bg-brand-900 text-white border-brand-900 shadow-sm'
+          : 'level-btn px-4 py-2 rounded-2xl text-xs sm:text-sm font-bold border transition bg-white text-slate-700 border-slate-200 hover:border-blue-300';
+      });
+
+      document.querySelectorAll('.skill-tab-btn').forEach(btn => {
+        const active = btn.dataset.skill === state.skill;
+        btn.className = active
+          ? 'skill-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition bg-white text-brand-900 shadow-sm whitespace-nowrap'
+          : 'skill-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition text-slate-600 hover:text-brand-900 whitespace-nowrap';
+      });
+
+      document.getElementById('speakingPanel').classList.toggle('hidden', state.skill !== 'speaking');
+      document.getElementById('writingPanel').classList.toggle('hidden', state.skill !== 'writing');
+      document.getElementById('readingPanel').classList.toggle('hidden', state.skill !== 'reading');
+
+      const lvlAr = state.level === 'beginner' ? 'المبتدئ' : state.level === 'intermediate' ? 'المتوسط' : 'المتقدم';
+      document.getElementById('speakingLevelLabel').textContent = lvlAr;
+      document.getElementById('writingLevelLabel').textContent = lvlAr;
+      document.getElementById('readingLevelLabel').textContent = lvlAr;
+      const aiHint = document.getElementById('aiCurrentLevelHint');
+      if (aiHint) aiHint.textContent = lvlAr;
+    }
+
+    // renderAiMessages: displays conversation turns between the learner and the AI tutor
+    function renderAiMessages() {
+      const box = document.getElementById('aiChatMessages');
+      if (!box) return;
+      box.innerHTML = '';
+
+      (state.aiHistory || []).forEach(item => {
+        const isUser = item.role === 'user';
+        const row = document.createElement('div');
+        row.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+
+        const bubble = document.createElement('div');
+        bubble.className = `max-w-[90%] rounded-2xl p-3.5 text-xs sm:text-sm leading-relaxed whitespace-pre-line ${
+          isUser
+            ? 'bg-brand-900 text-white rounded-br-sm'
+            : 'bg-white border border-slate-200/80 text-slate-800 rounded-bl-sm'
+        }`;
+        bubble.textContent = item.text || '';
+
+        row.appendChild(bubble);
+        box.appendChild(row);
+      });
+
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function buildLocalTutorFallback(userText, level, mode) {
+      const lvlName = level === 'beginner' ? 'المبتدئ' : level === 'intermediate' ? 'المتوسط' : 'المتقدم';
+      const hasEnglish = /[a-zA-Z]{2,}/.test(userText);
+      if (hasEnglish) {
+        let fixed = userText.replace(/\bi\b/g, 'I').trim();
+        fixed = fixed.charAt(0).toUpperCase() + fixed.slice(1);
+        if (!/[.!?]$/.test(fixed)) fixed += '.';
+        return [
+          `وضع التدريب المحلي (${mode}) — المستوى: ${lvlName}`,
+          `• الصياغة المنقّحة: ${fixed}`,
+          `• نصيحة سريعة: راجع زمن الفعل، علامات الترقيم، واستخدم أدوات الربط المناسبة لمستواك.`,
+          `• جرّب توسيع الجملة بمثال أو سبب باستخدام because أو although.`
+        ].join('\n');
+      }
+      return [
+        `وضع التدريب المحلي (${mode}) — المستوى: ${lvlName}`,
+        `• بخصوص سؤالك: "${userText}"`,
+        `• ركّز على فهم القاعدة ثم تطبيقها في جملتين قصيرتين: واحدة في الإثبات وأخرى في السؤال أو الربط.`,
+        `• أرسل جملة إنجليزية وسأقوم بتصحيحها وتقديم بديل طبيعي.`
+      ].join('\n');
+    }
+
+    async function sendPromptToAiAgent(rawPrompt) {
+      const text = (rawPrompt || '').trim();
+      if (!text) {
+        showToast('اكتب سؤالك أو الجملة المراد تصحيحها أولاً.', 'warn');
+        return;
+      }
+
+      state.aiHistory = state.aiHistory || [];
+      state.aiHistory.push({ role: 'user', text });
+      saveState();
+      renderAiMessages();
+
+      const loadingEl = document.getElementById('aiLoadingIndicator');
+      const sendBtn = document.getElementById('aiSendBtn');
+      if (loadingEl) loadingEl.classList.remove('hidden'), loadingEl.classList.add('flex');
+      if (sendBtn) sendBtn.disabled = true;
+
+      const mode = state.aiMode || 'coach';
+      const lvl = state.level || 'beginner';
+      const systemPrompt = `أنت وكيل ذكاء اصطناعي تعليمي محترف لتعليم اللغة الإنجليزية باللغة العربية مع أمثلة إنجليزية واضحة. مستوى المتعلم الحالي هو (${lvl}) ونمط العمل هو (${mode}). أجب بدقة ووضوح واختصار عملي، وصحّح الأخطاء بلطف مع ذكر السبب وصياغة بديلة طبيعية.`;
+
+      try {
+        const aiReply = await callGeminiWithBackoff(text, systemPrompt, 1);
+        state.aiHistory.push({ role: 'assistant', text: aiReply });
+        saveState();
+        renderAiMessages();
+        awardXP(10, 'تفاعل تعليمي مع وكيل الذكاء الاصطناعي');
+      } catch (e) {
+        const fallback = buildLocalTutorFallback(text, lvl, mode);
+        state.aiHistory.push({ role: 'assistant', text: fallback });
+        saveState();
+        renderAiMessages();
+        showToast('استجابة فورية عبر المدرب المحلي لتسريع التجربة.', 'info');
+      } finally {
+        if (loadingEl) loadingEl.classList.add('hidden'), loadingEl.classList.remove('flex');
+        if (sendBtn) sendBtn.disabled = false;
+      }
+    }
+
+    const OPS_GUIDES = {
+      qa: {
+        title: '1. الفحص الشامل قبل الإطلاق وبعده (QA & Testing)',
+        items: [
+          'الفحص الوظيفي (Functional QA): اختبر المحادثة الصوتية، محلل الكتابة، أسئلة القراءة، حفظ الحالة، ووكيل الذكاء الاصطناعي بما في ذلك الحالات الفارغة والأخطاء.',
+          'فحص التجاوب والأجهزة (Responsive & Device QA): راجع التطبيق على شاشات الهواتف والأجهزة اللوحية بالاتجاهين الرأسي والأفقي دون تمرير أفقي مزعج.',
+          'فحص الصلاحيات والصوت والشبكة: اختبر سلوك التطبيق عند انقطاع الإنترنت أو غياب صوت TTS في الجهاز، وتأكد من عدم وجود أعطال غير معالجة.'
+        ]
+      },
+      updates: {
+        title: '2. إدارة التحديثات والنسخ (Versioning & OTA / Store Releases)',
+        items: [
+          'ترقيم الإصدارات الدلالي (SemVer): استخدم صيغة MAJOR.MINOR.PATCH (مثال: 1.0.0 للإطلاق الأول، 1.0.1 لإصلاح خلل، 1.1.0 لإضافة دروس جديدة).',
+          'التحديثات السريعة للواجهة والمحتوى (Live/OTA Updates): لتحديث محتوى الويب المدمج داخل الحزمة الأصلية دون انتظار مراجعة المتجر لتغييرات الواجهة البسيطة، مع الالتزام بسياسات Apple و Google.',
+          'تحديثات الحزمة الأصلية (Native Store Releases): عند إضافة صلاحيات جديدة أو مكتبات أصلية أو تغييرات جوهرية، ارفع بناءً جديداً إلى TestFlight / App Store Connect و Google Play Console.'
+        ]
+      },
+      auth_lessons: {
+        title: '3. دخول المستخدم، إدارة الدروس، وتتبّع التقدم (Auth, Lessons & Progress)',
+        items: [
+          'دخول المستخدم (Authentication): ابدأ بوضع ضيف فوري لتقليل الاحتكاك، ثم أضف تسجيل الدخول بالبريد أو Apple / Google لربط حساب المتعلم عبر الأجهزة.',
+          'هيكلة الدروس والمحتوى (Lessons Catalog): نظّم الدروس بهيكل بيانات موحد (المستوى، المهارة، النص/الحوار، التمرين، والترتيب) لسهولة إضافة دروس جديدة دون تعديل الواجهة.',
+          'تقدم المستخدم (User Progress): احفظ لكل مستخدم: المستوى الحالي، الدروس والتمارين المكتملة، نقاط XP، سلسلة الأيام، ومعدل الإتقان، مع مزامنة سحابية آمنة عند تسجيل الدخول.'
+        ]
+      },
+      billing: {
+        title: '4. الدفع والاشتراك والامتثال للمتاجر (Payments & Subscriptions)',
+        items: [
+          'الاشتراكات الرقمية داخل التطبيق (In-App Purchases / Subscriptions): للوصول إلى الدروس المتقدمة أو الحصص غير المحدودة للوكيل الذكي داخل التطبيق، استخدم أنظمة الشراء المعتمدة من Apple و Google (مثل StoreKit / Google Play Billing أو طبقة موحدة مثل RevenueCat).',
+          'الباقات والفترات التجريبية: وفّر خطة مجانية تأسيسية واشتراكاً شهرياً أو سنوياً مع توضيح السعر، مدة التجديد التلقائي، وكيفية الإلغاء بوضوح للمستخدم.',
+          'التحقق من حالة الاشتراك (Entitlements): تحقّق من صلاحية الاشتراك على الخادم أو عبر مزود الفوترة لفتح المزايا المدفوعة فوراً ومعالجة حالات التجديد أو الإلغاء أو استعادة المشتريات.'
+        ]
+      }
+    };
+
+    function renderOpsSection() {
+      const currentTab = state.opsTab || 'qa';
+      document.querySelectorAll('.ops-tab-btn').forEach(btn => {
+        const active = btn.dataset.opsTab === currentTab;
+        btn.className = active
+          ? 'ops-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-900 text-white'
+          : 'ops-tab-btn px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-brand-900';
+      });
+
+      const guide = OPS_GUIDES[currentTab] || OPS_GUIDES.qa;
+      const bodyEl = document.getElementById('opsPanelBody');
+      if (!bodyEl) return;
+
+      bodyEl.innerHTML = `
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+          <h4 class="text-sm sm:text-base font-extrabold text-brand-900">${guide.title}</h4>
+          <ul class="list-disc list-inside space-y-2 text-xs sm:text-sm text-slate-700">
+            ${guide.items.map(it => `<li>${it}</li>`).join('')}
+          </ul>
+        </div>
+      `;
+    }
+
+    function renderRoadmapSection() {
+      const grid = document.getElementById('roadmapPhasesGrid');
+      grid.innerHTML = '';
+
+      let totalTasks = 0;
+      ROADMAP_PHASES.forEach(phase => {
+        totalTasks += phase.tasks.length;
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 border-t-4 ${phase.accent} shadow-sm flex flex-col justify-between space-y-4`;
+
+        const topDiv = document.createElement('div');
+        topDiv.className = 'space-y-2';
+        topDiv.innerHTML = `
+          <span class="inline-block text-xs font-extrabold px-3 py-1 rounded-full ${phase.badgeClass}">${phase.phase}</span>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${phase.summary}</p>
+        `;
+        card.appendChild(topDiv);
+
+        const taskList = document.createElement('div');
+        taskList.className = 'space-y-2.5 pt-2 border-t border-slate-100';
+
+        phase.tasks.forEach(task => {
+          const checked = state.roadmapDone.includes(task.id);
+          const label = document.createElement('label');
+          label.className = `flex items-start gap-3 p-3 rounded-2xl border cursor-pointer transition ${
+            checked
+              ? 'bg-emerald-50/70 border-emerald-200 text-slate-800'
+              : 'bg-slate-50/70 border-slate-200/70 text-slate-700 hover:bg-white'
+          }`;
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = checked;
+          cb.className = 'mt-1 w-4 h-4 accent-tealaccent-700 cursor-pointer shrink-0';
+
+          cb.addEventListener('change', () => {
+            if (cb.checked) {
+              if (!state.roadmapDone.includes(task.id)) {
+                state.roadmapDone.push(task.id);
+                saveState();
+                renderRoadmapSection();
+                awardXP(10, 'إنجاز خطوة في خارطة بناء ونشر التطبيق');
+              }
+            } else {
+              state.roadmapDone = state.roadmapDone.filter(id => id !== task.id);
+              saveState();
+              renderRoadmapSection();
+            }
+          });
+
+          const span = document.createElement('span');
+          span.className = `text-xs sm:text-sm leading-relaxed ${checked ? 'line-through text-slate-500' : 'font-medium'}`;
+          span.textContent = task.text;
+
+          label.appendChild(cb);
+          label.appendChild(span);
+          taskList.appendChild(label);
+        });
+
+        card.appendChild(taskList);
+        grid.appendChild(card);
+      });
+
+      const doneCount = state.roadmapDone.length;
+      const pct = totalTasks ? Math.round((doneCount / totalTasks) * 100) : 0;
+      document.getElementById('roadmapPercentText').textContent = `${pct}%`;
+      document.getElementById('roadmapProgressBar').style.width = `${pct}%`;
+      document.getElementById('roadmapCountText').textContent = `${doneCount} من ${totalTasks} خطوة مكتملة`;
+
+      updateNativePackagerOutputs();
+      renderOpsSection();
+    }
+
+    function sanitizeBundleId(rawId) {
+      const cleaned = (rawId || '').trim().toLowerCase().replace(/[^a-z0-9.]/g, '');
+      return cleaned || 'com.talaqah.fluency';
+    }
+
+    function updateNativePackagerOutputs() {
+      const idInput = document.getElementById('nativeAppIdInput');
+      const nameInput = document.getElementById('nativeAppNameInput');
+      if (!idInput || !nameInput) return;
+
+      const appId = sanitizeBundleId(idInput.value);
+      const appName = (nameInput.value || 'Talaqah').trim().replace(/"/g, '\\"');
+
+      const cmds = [
+        'npm init -y',
+        'npm install @capacitor/core @capacitor/cli @capacitor/ios @capacitor/android',
+        `npx cap init "${appName}" "${appId}" --web-dir=www`,
+        'mkdir -p www && cp index.html www/index.html',
+        'npx cap add ios && npx cap add android',
+        'npx cap sync',
+        'npx cap open ios      # يتطلب macOS و Xcode',
+        'npx cap open android  # يتطلب Android Studio'
+      ].join('\n');
+
+      const capJson = JSON.stringify({
+        appId: appId,
+        appName: appName,
+        webDir: 'www',
+        server: {
+          androidScheme: 'https'
+        }
+      }, null, 2);
+
+      document.getElementById('nativeCommandsOutput').textContent = cmds;
+      document.getElementById('capConfigOutput').textContent = capJson;
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      if (!text) return;
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (e) {
+        showToast('تعذر النسخ تلقائياً في هذا المتصفح.', 'warn');
+      }
+      document.body.removeChild(temp);
+    }
+
+    function downloadStandaloneHtml() {
+      try {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'talaqah-english-app.html';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('تم تنزيل ملف التطبيق (talaqah-english-app.html).', 'success');
+      } catch (e) {
+        showToast('تعذر تنزيل الملف مباشرة، يمكنك نسخ الكود.', 'warn');
+      }
+    }
+
+    function copyFullAppSource() {
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      copyTextToClipboard(fullHtml, 'تم نسخ كامل كود التطبيق للمشاركة.');
+    }
+
+    function getCurrentScenario() {
+      const list = SPEAKING_SCENARIOS[state.level] || SPEAKING_SCENARIOS.beginner;
+      const savedId = state.selectedScenarioByLevel[state.level];
+      return list.find(item => item.id === savedId) || list[0];
+    }
+
+    function initScenarioConversation(scenario) {
+      activeTurnIndex = 0;
+      chatHistory = [
+        {
+          sender: 'npc',
+          en: scenario.starter,
+          ar: scenario.starterAr
+        }
+      ];
+      const fb = document.getElementById('speakingFeedbackBox');
+      if (fb) fb.classList.add('hidden');
+      renderSpeakingConversation(scenario);
+    }
+
+    function evaluateFreeReply(text) {
+      const words = text.trim().split(/\s+/).filter(Boolean);
+      const hasVerb = /\b(am|is|are|was|were|have|has|had|do|does|did|can|could|will|would|should|must|go|goes|went|practice|practiced|read|write|speak|learn|like|need|want|work|study|help)\b/i.test(text);
+      if (words.length >= 4 && hasVerb) {
+        return {
+          quality: 'great',
+          feedback: 'صياغة واضحة ومناسبة للحوار! ركزت على فعل وتركيب مفهوم.'
+        };
+      }
+      if (words.length >= 2) {
+        return {
+          quality: 'improve',
+          feedback: 'المعنى قريب، وحاول صياغة جملة كاملة تحتوي على فاعل وفعل واضح.'
+        };
+      }
+      return {
+        quality: 'off',
+        feedback: 'حاول كتابة رد أوسع من جملة قصيرة متعلقة بموضوع الحوار.'
+      };
+    }
+
+    function handleUserReply(scenario, replyText, quality, feedback) {
+      chatHistory.push({ sender: 'user', en: replyText });
+      const fb = document.getElementById('speakingFeedbackBox');
+      if (fb) {
+        fb.classList.remove('hidden');
+        fb.className = 'rounded-2xl p-4 border text-xs sm:text-sm space-y-1.5 ' + (
+          quality === 'great'
+            ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+            : quality === 'improve'
+            ? 'bg-amberaccent-50 border-amber-200 text-amber-950'
+            : 'bg-rose-50 border-rose-200 text-rose-900'
+        );
+        fb.innerHTML = `<div class="font-extrabold">تقييم الرد:</div><div>${feedback}</div>`;
+      }
+
+      if (quality === 'great' || quality === 'improve') {
+        if (!state.completedSpeaking.includes(scenario.id)) {
+          state.completedSpeaking.push(scenario.id);
+          saveState();
+          awardXP(15, `إتمام سيناريو المحادثة: ${scenario.title}`);
+        }
+      }
+
+      const turns = scenario.turns || [];
+      if (activeTurnIndex < turns.length) {
+        const nextTurn = turns[activeTurnIndex];
+        chatHistory.push({
+          sender: 'npc',
+          en: nextTurn.npcMessage,
+          ar: nextTurn.npcAr
+        });
+        activeTurnIndex += 1;
+      }
+
+      renderSpeakingConversation(scenario);
+      renderSpeakingScenarioList();
+      renderDashboard();
+    }
+
+    function renderSpeakingConversation(scenario) {
+      document.getElementById('scenarioTag').textContent = scenario.tag;
+      document.getElementById('scenarioTitle').textContent = scenario.title;
+      document.getElementById('scenarioContext').textContent = scenario.context;
+      const donePill = document.getElementById('scenarioCompletedPill');
+      donePill.classList.toggle('hidden', !state.completedSpeaking.includes(scenario.id));
+
+      const chatBox = document.getElementById('chatMessages');
+      chatBox.innerHTML = '';
+
+      chatHistory.forEach(msg => {
+        const isUser = msg.sender === 'user';
+        const row = document.createElement('div');
+        row.className = `flex ${isUser ? 'justify-end' : 'justify-start'}`;
+
+        const card = document.createElement('div');
+        card.className = `max-w-[90%] rounded-2xl p-3.5 space-y-1.5 ${
+          isUser
+            ? 'bg-brand-900 text-white rounded-br-sm'
+            : 'bg-white border border-slate-200/80 text-slate-800 rounded-bl-sm'
+        }`;
+
+        const topBar = document.createElement('div');
+        topBar.className = 'flex items-center justify-between gap-3';
+
+        const enP = document.createElement('p');
+        enP.dir = 'ltr';
+        enP.className = `en-text text-xs sm:text-sm font-semibold ${isUser ? 'text-white' : 'text-brand-900'}`;
+        enP.textContent = msg.en;
+
+        const speakBtn = document.createElement('button');
+        speakBtn.type = 'button';
+        speakBtn.className = `shrink-0 px-2 py-1 rounded-lg text-[11px] font-bold transition ${
+          isUser ? 'bg-white/15 hover:bg-white/25 text-white' : 'bg-brand-50 hover:bg-brand-100 text-brand-800'
+        }`;
+        speakBtn.textContent = '🔊';
+        speakBtn.title = 'استماع للنص';
+        speakBtn.addEventListener('click', () => speakEnglish(msg.en));
+
+        topBar.appendChild(enP);
+        topBar.appendChild(speakBtn);
+        card.appendChild(topBar);
+
+        if (msg.ar) {
+          const arP = document.createElement('p');
+          arP.className = 'text-xs text-slate-500 leading-relaxed';
+          arP.textContent = msg.ar;
+          card.appendChild(arP);
+        }
+
+        row.appendChild(card);
+        chatBox.appendChild(row);
+      });
+
+      chatBox.scrollTop = chatBox.scrollHeight;
+
+      const choicesBox = document.getElementById('replyChoices');
+      choicesBox.innerHTML = '';
+
+      const turns = scenario.turns || [];
+      const currentTurn = turns[Math.min(activeTurnIndex, Math.max(0, turns.length - 1))];
+      const choiceList = (currentTurn && currentTurn.choices) || [
+        {
+          text: 'Thank you for the helpful practice session.',
+          quality: 'great',
+          feedback: 'خيار مهذب ومناسب لختام الحوار.'
+        }
+      ];
+
+      choiceList.forEach(ch => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dir = 'ltr';
+        btn.className = 'en-text w-full text-left px-4 py-2.5 rounded-2xl border border-slate-200 hover:border-brand-600 hover:bg-brand-50/60 text-xs sm:text-sm font-medium text-slate-800 transition';
+        btn.textContent = ch.text;
+        btn.addEventListener('click', () => handleUserReply(scenario, ch.text, ch.quality, ch.feedback));
+        choicesBox.appendChild(btn);
+      });
+    }
+
+    function renderSpeakingScenarioList() {
+      const list = SPEAKING_SCENARIOS[state.level] || SPEAKING_SCENARIOS.beginner;
+      const current = getCurrentScenario();
+      const container = document.getElementById('scenarioList');
+      container.innerHTML = '';
+
+      list.forEach(sc => {
+        const isSelected = sc.id === current.id;
+        const isDone = state.completedSpeaking.includes(sc.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full text-right p-3.5 rounded-2xl border transition flex items-start justify-between gap-2 ${
+          isSelected
+            ? 'bg-brand-50/90 border-brand-600 text-brand-900 shadow-2xs'
+            : 'bg-slate-50/70 border-slate-200/80 text-slate-700 hover:bg-white'
+        }`;
+        btn.innerHTML = `
+          <div>
+            <div class="text-[11px] font-bold text-tealaccent-700">${sc.tag}</div>
+            <div class="text-xs sm:text-sm font-extrabold mt-0.5">${sc.title}</div>
+          </div>
+          <span class="text-xs font-bold px-2 py-0.5 rounded-full ${
+            isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-white text-slate-400 border border-slate-200'
+          }">${isDone ? '✓' : '•'}</span>
+        `;
+        btn.addEventListener('click', () => {
+          state.selectedScenarioByLevel[state.level] = sc.id;
+          saveState();
+          initScenarioConversation(sc);
+          renderSpeakingScenarioList();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderSpeakingSection() {
+      renderSpeakingScenarioList();
+      initScenarioConversation(getCurrentScenario());
+    }
+
+    function getCurrentWritingPrompt() {
+      const list = WRITING_PROMPTS[state.level] || WRITING_PROMPTS.beginner;
+      const savedId = state.selectedWritingByLevel[state.level];
+      return list.find(item => item.id === savedId) || list[0];
+    }
+
+    function updateWritingCounts() {
+      const editor = document.getElementById('writingEditor');
+      if (!editor) return;
+      const raw = editor.value.trim();
+      const words = raw ? raw.split(/\s+/).filter(Boolean).length : 0;
+      const sentences = raw
+        ? raw.split(/[.!?]+/).map(s => s.trim()).filter(Boolean).length
+        : 0;
+      document.getElementById('wordCountDisplay').textContent = String(words);
+      document.getElementById('sentenceCountDisplay').textContent = String(sentences);
+    }
+
+    function analyzeWritingText() {
+      const editor = document.getElementById('writingEditor');
+      const raw = (editor.value || '').trim();
+      if (!raw) {
+        showToast('اكتب نصاً إنجليزياً أولاً ليتم تحليله.', 'warn');
+        return;
+      }
+
+      const promptObj = getCurrentWritingPrompt();
+      const words = raw.split(/\s+/).filter(Boolean);
+      const notes = [];
+      let score = 70;
+
+      if (words.length >= 6) {
+        score += 10;
+        notes.push('طول النص مناسب لتوضيح الفكرة بوضوح.');
+      } else {
+        notes.push('حاول زيادة طول الجملة أو إضافة سبب/تفصيل لتقوية المعنى.');
+      }
+
+      if (/\bi\b/.test(raw)) {
+        notes.push('تذكّر كتابة الضمير I دائماً بحرف كبير (I وليس i).');
+      } else {
+        score += 5;
+      }
+
+      if (/[.!?]$/.test(raw)) {
+        score += 10;
+        notes.push('علامة الترقيم الختامية موجودة بشكل سليم.');
+      } else {
+        notes.push('أضف نقطة (.) في نهاية الجملة أو الفقرة لإغلاقها بشكل صحيح.');
+      }
+
+      if (/^[a-z]/.test(raw)) {
+        notes.push('ابدأ الجملة الأولى بحرف كبير (Capital letter).');
+      } else {
+        score += 5;
+      }
+
+      const finalScore = Math.min(100, score);
+      let polished = raw.replace(/\bi\b/g, 'I');
+      polished = polished.charAt(0).toUpperCase() + polished.slice(1);
+      if (!/[.!?]$/.test(polished)) {
+        polished += '.';
+      }
+
+      document.getElementById('writingScoreText').textContent = `${finalScore} / 100`;
+      const fbList = document.getElementById('writingFeedbackList');
+      fbList.innerHTML = notes.map(n => `<li>${n}</li>`).join('');
+      document.getElementById('improvedVersionText').textContent = polished || promptObj.sampleImproved;
+      document.getElementById('writingAnalysisResult').classList.remove('hidden');
+
+      if (!state.completedWriting.includes(promptObj.id)) {
+        state.completedWriting.push(promptObj.id);
+        saveState();
+        renderWritingPromptList();
+        renderDashboard();
+        awardXP(15, `تحليل وحفظ مهمة الكتابة: ${promptObj.title}`);
+      }
+      document.getElementById('writingCompletedPill').classList.remove('hidden');
+    }
+
+    function renderWritingPromptList() {
+      const list = WRITING_PROMPTS[state.level] || WRITING_PROMPTS.beginner;
+      const current = getCurrentWritingPrompt();
+      const container = document.getElementById('writingPromptList');
+      container.innerHTML = '';
+
+      list.forEach(item => {
+        const isSelected = item.id === current.id;
+        const isDone = state.completedWriting.includes(item.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full text-right p-3.5 rounded-2xl border transition flex items-start justify-between gap-2 ${
+          isSelected
+            ? 'bg-tealaccent-50/90 border-tealaccent-600 text-brand-900 shadow-2xs'
+            : 'bg-slate-50/70 border-slate-200/80 text-slate-700 hover:bg-white'
+        }`;
+        btn.innerHTML = `
+          <div>
+            <div class="text-[11px] font-bold text-tealaccent-700">${item.badge}</div>
+            <div class="text-xs sm:text-sm font-extrabold mt-0.5">${item.title}</div>
+          </div>
+          <span class="text-xs font-bold px-2 py-0.5 rounded-full ${
+            isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-white text-slate-400 border border-slate-200'
+          }">${isDone ? '✓' : '•'}</span>
+        `;
+        btn.addEventListener('click', () => {
+          state.selectedWritingByLevel[state.level] = item.id;
+          saveState();
+          renderWritingSection();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderWritingSection() {
+      renderWritingPromptList();
+      const current = getCurrentWritingPrompt();
+      document.getElementById('writingPromptBadge').textContent = current.badge;
+      document.getElementById('writingPromptTitle').textContent = current.title;
+      document.getElementById('writingPromptInstruction').textContent = current.instruction;
+      document.getElementById('writingCompletedPill').classList.toggle('hidden', !state.completedWriting.includes(current.id));
+
+      const tipsList = document.getElementById('writingTipsList');
+      tipsList.innerHTML = (current.tips || []).map(t => `<li>${t}</li>`).join('');
+
+      const kwContainer = document.getElementById('suggestedKeywords');
+      kwContainer.innerHTML = '';
+      (current.keywords || []).forEach(kw => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.dir = 'ltr';
+        chip.className = 'en-text px-3 py-1 rounded-xl bg-slate-100 hover:bg-tealaccent-50 hover:text-tealaccent-700 border border-slate-200 text-xs font-semibold text-slate-700 transition';
+        chip.textContent = kw;
+        chip.addEventListener('click', () => {
+          const editor = document.getElementById('writingEditor');
+          const prefix = editor.value && !/\s$/.test(editor.value) ? ' ' : '';
+          editor.value = editor.value + prefix + kw;
+          updateWritingCounts();
+          editor.focus();
+        });
+        kwContainer.appendChild(chip);
+      });
+
+      document.getElementById('writingAnalysisResult').classList.add('hidden');
+      updateWritingCounts();
+    }
+
+    function getCurrentReadingPassage() {
+      const list = READING_PASSAGES[state.level] || READING_PASSAGES.beginner;
+      const savedId = state.selectedReadingByLevel[state.level];
+      return list.find(item => item.id === savedId) || list[0];
+    }
+
+    function checkReadingAnswers() {
+      const passage = getCurrentReadingPassage();
+      const qs = passage.questions || [];
+      let correctCount = 0;
+
+      qs.forEach((q, idx) => {
+        if (selectedReadingAnswers[idx] === q.correct) {
+          correctCount += 1;
+        }
+      });
+
+      const banner = document.getElementById('readingScoreBanner');
+      banner.textContent = `النتيجة: ${correctCount} من ${qs.length} إجابات صحيحة`;
+      banner.className = correctCount === qs.length
+        ? 'text-xs sm:text-sm font-extrabold text-emerald-700'
+        : 'text-xs sm:text-sm font-extrabold text-amberaccent-700';
+
+      if (correctCount === qs.length && qs.length > 0) {
+        if (!state.completedReading.includes(passage.id)) {
+          state.completedReading.push(passage.id);
+          saveState();
+          renderReadingPassageList();
+          renderDashboard();
+          awardXP(15, `إتمام نص القراءة والأسئلة: ${passage.title}`);
+        }
+        document.getElementById('readingCompletedPill').classList.remove('hidden');
+        showToast('أحسنت! جميع إجابات الفهم صحيحة.', 'success');
+      } else {
+        showToast('راجع الأسئلة وحاول مرة أخرى لإكمال النص.', 'warn');
+      }
+    }
+
+    function renderReadingPassageList() {
+      const list = READING_PASSAGES[state.level] || READING_PASSAGES.beginner;
+      const current = getCurrentReadingPassage();
+      const container = document.getElementById('readingPassageList');
+      container.innerHTML = '';
+
+      list.forEach(p => {
+        const isSelected = p.id === current.id;
+        const isDone = state.completedReading.includes(p.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full text-right p-3.5 rounded-2xl border transition flex items-start justify-between gap-2 ${
+          isSelected
+            ? 'bg-amberaccent-50/90 border-amber-500 text-brand-900 shadow-2xs'
+            : 'bg-slate-50/70 border-slate-200/80 text-slate-700 hover:bg-white'
+        }`;
+        btn.innerHTML = `
+          <div>
+            <div class="text-[11px] font-bold text-amberaccent-700">${p.badge}</div>
+            <div class="text-xs sm:text-sm font-extrabold mt-0.5">${p.title}</div>
+          </div>
+          <span class="text-xs font-bold px-2 py-0.5 rounded-full ${
+            isDone ? 'bg-emerald-100 text-emerald-700' : 'bg-white text-slate-400 border border-slate-200'
+          }">${isDone ? '✓' : '•'}</span>
+        `;
+        btn.addEventListener('click', () => {
+          state.selectedReadingByLevel[state.level] = p.id;
+          saveState();
+          renderReadingSection();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderReadingSection() {
+      renderReadingPassageList();
+      selectedReadingAnswers = {};
+      const passage = getCurrentReadingPassage();
+
+      document.getElementById('readingTypeBadge').textContent = passage.badge;
+      document.getElementById('readingTitle').textContent = passage.title;
+      document.getElementById('readingSubtitle').textContent = passage.subtitle;
+      document.getElementById('readingCompletedPill').classList.toggle('hidden', !state.completedReading.includes(passage.id));
+      document.getElementById('arabicSummaryContent').textContent = passage.arabicSummary;
+      document.getElementById('readingScoreBanner').textContent = '';
+
+      const box = document.getElementById('interactivePassageBox');
+      box.dir = 'ltr';
+      box.className = 'en-text p-5 rounded-2xl bg-slate-50 border border-slate-200/80 text-base sm:text-lg leading-[2.1] text-slate-800';
+      box.innerHTML = '';
+
+      const vocabEntries = Object.entries(passage.vocab || {});
+      if (vocabEntries.length > 0) {
+        const [firstWord, firstInfo] = vocabEntries[0];
+        document.getElementById('vocabWordTitle').textContent = firstWord;
+        document.getElementById('vocabWordMeaning').textContent = firstInfo.ar;
+        document.getElementById('vocabWordExample').textContent = firstInfo.ex;
+      }
+
+      (passage.tokens || []).forEach(tok => {
+        if (typeof tok === 'string') {
+          box.appendChild(document.createTextNode(tok));
+        } else if (tok && tok.word) {
+          const span = document.createElement('span');
+          span.className = 'vocab-chip';
+          span.textContent = tok.word;
+          span.addEventListener('click', () => {
+            box.querySelectorAll('.vocab-chip').forEach(c => c.classList.remove('selected'));
+            span.classList.add('selected');
+            const info = (passage.vocab && passage.vocab[tok.word]) || {
+              ar: 'مفردة في النص',
+              ex: tok.word
+            };
+            document.getElementById('vocabWordTitle').textContent = tok.word;
+            document.getElementById('vocabWordMeaning').textContent = info.ar;
+            document.getElementById('vocabWordExample').textContent = info.ex;
+            speakEnglish(tok.word);
+          });
+          box.appendChild(span);
+        }
+      });
+
+      const qContainer = document.getElementById('readingQuestionsContainer');
+      qContainer.innerHTML = '';
+      (passage.questions || []).forEach((qItem, qIdx) => {
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-2xl bg-slate-50/70 border border-slate-200/70 space-y-2.5';
+        const qTitle = document.createElement('div');
+        qTitle.className = 'text-xs sm:text-sm font-extrabold text-slate-800';
+        qTitle.textContent = `${qIdx + 1}. ${qItem.q}`;
+        card.appendChild(qTitle);
+
+        const optsWrap = document.createElement('div');
+        optsWrap.className = 'grid grid-cols-1 sm:grid-cols-3 gap-2';
+
+        (qItem.options || []).forEach((optText, optIdx) => {
+          const optBtn = document.createElement('button');
+          optBtn.type = 'button';
+          optBtn.className = 'px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:border-brand-500 text-xs font-semibold text-slate-700 text-right transition';
+          optBtn.textContent = optText;
+          optBtn.addEventListener('click', () => {
+            selectedReadingAnswers[qIdx] = optIdx;
+            optsWrap.querySelectorAll('button').forEach(b => {
+              b.className = 'px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:border-brand-500 text-xs font-semibold text-slate-700 text-right transition';
+            });
+            optBtn.className = 'px-3.5 py-2 rounded-xl border border-brand-700 bg-brand-50 text-xs font-extrabold text-brand-900 text-right transition';
+          });
+          optsWrap.appendChild(optBtn);
+        });
+
+        card.appendChild(optsWrap);
+        qContainer.appendChild(card);
+      });
+    }
+
+    function bindEvents() {
+      document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.mainTab = btn.dataset.mainTab;
+          saveState();
+          syncTabsAndLevels();
+          if (state.mainTab === 'roadmap') {
+            renderRoadmapSection();
+          } else if (state.mainTab === 'dictionary') {
+            renderDictionarySection();
+          }
+        });
+      });
+
+      const dictSearch = document.getElementById('dictSearchInput');
+      const dictRange = document.getElementById('dictRangeSelect');
+      const dictReset = document.getElementById('dictResetBtn');
+      if (dictSearch) {
+        dictSearch.addEventListener('input', renderDictionarySection);
+      }
+      if (dictRange) {
+        dictRange.addEventListener('change', renderDictionarySection);
+      }
+      if (dictReset && dictSearch && dictRange) {
+        dictReset.addEventListener('click', () => {
+          dictSearch.value = '';
+          dictRange.value = 'all';
+          renderDictionarySection();
+        });
+      }
+      const copyCapBtn = document.getElementById('copyCapConfigBtn');
+      if (copyCapBtn) {
+        copyCapBtn.addEventListener('click', () => {
+          copyTextToClipboard(document.getElementById('capConfigOutput').textContent, 'تم نسخ ملف capacitor.config.json.');
+        });
+      }
+
+      document.querySelectorAll('.ops-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.opsTab = btn.dataset.opsTab;
+          saveState();
+          renderOpsSection();
+        });
+      });
+
+      const aiModeSel = document.getElementById('aiModeSelect');
+      if (aiModeSel) {
+        aiModeSel.value = state.aiMode || 'coach';
+        aiModeSel.addEventListener('change', () => {
+          state.aiMode = aiModeSel.value;
+          saveState();
+        });
+      }
+
+      const aiSendBtn = document.getElementById('aiSendBtn');
+      const aiPromptInput = document.getElementById('aiPromptInput');
+      if (aiSendBtn && aiPromptInput) {
+        aiSendBtn.addEventListener('click', () => {
+          sendPromptToAiAgent(aiPromptInput.value);
+          aiPromptInput.value = '';
+        });
+        aiPromptInput.addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            aiSendBtn.click();
+          }
+        });
+      }
+
+      document.querySelectorAll('[data-ai-prompt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sendPromptToAiAgent(btn.dataset.aiPrompt);
+        });
+      });
+
+      const aiGrammarBtn = document.getElementById('aiPresetGrammarBtn');
+      if (aiGrammarBtn) {
+        aiGrammarBtn.addEventListener('click', () => {
+          const lvlLabel = state.level === 'beginner' ? 'المبتدئ' : state.level === 'intermediate' ? 'المتوسط' : 'المتقدم';
+          sendPromptToAiAgent(`اشرح لي أهم قاعدة نحوية في المستوى ${lvlLabel} مع 3 أمثلة عملية وتمرين قصير.`);
+        });
+      }
+
+      const aiRoleplayBtn = document.getElementById('aiPresetRoleplayBtn');
+      if (aiRoleplayBtn) {
+        aiRoleplayBtn.addEventListener('click', () => {
+          const lvlLabel = state.level === 'beginner' ? 'المبتدئ' : state.level === 'intermediate' ? 'المتوسط' : 'المتقدم';
+          sendPromptToAiAgent(`ابدأ معي حواراً باللغة الإنجليزية مناسباً للمستوى ${lvlLabel} واطلب مني الرد ليتم تصحيحه.`);
+        });
+      }
+
+      const aiClearBtn = document.getElementById('aiClearChatBtn');
+      if (aiClearBtn) {
+        aiClearBtn.addEventListener('click', () => {
+          state.aiHistory = [
+            {
+              role: 'assistant',
+              text: 'تم مسح السجل. كيف يمكنني مساعدتك الآن في المحادثة أو الكتابة أو القواعد؟'
+            }
+          ];
+          saveState();
+          renderAiMessages();
+          showToast('تم مسح سجل محادثة الوكيل.', 'info');
+        });
+      }
+
+      document.getElementById('resetProgressBtn').addEventListener('click', () => {
+        state = cloneData(DEFAULT_STATE);
+        saveState();
+        renderAllLearningViews();
+        renderRoadmapSection();
+        document.getElementById('writingEditor').value = '';
+        document.getElementById('writingAnalysisResult').classList.add('hidden');
+        showToast('تمت إعادة ضبط التقدم بنجاح.', 'info');
+      });
+
+      const shareModal = document.getElementById('shareAccessModal');
+      const openShareBtn = document.getElementById('openShareModalBtn');
+      const closeShareBtn = document.getElementById('closeShareModalBtn');
+      const modalCopyBtn = document.getElementById('modalCopyCodeBtn');
+      const modalDownloadBtn = document.getElementById('modalDownloadHtmlBtn');
+      const quickDownloadBtn = document.getElementById('quickDownloadBtn');
+
+      if (openShareBtn && shareModal) {
+        openShareBtn.addEventListener('click', () => shareModal.classList.remove('hidden'));
+      }
+      if (closeShareBtn && shareModal) {
+        closeShareBtn.addEventListener('click', () => shareModal.classList.add('hidden'));
+      }
+      if (shareModal) {
+        shareModal.addEventListener('click', e => {
+          if (e.target === shareModal) shareModal.classList.add('hidden');
+        });
+      }
+      if (modalCopyBtn) {
+        modalCopyBtn.addEventListener('click', copyFullAppSource);
+      }
+      if (modalDownloadBtn) {
+        modalDownloadBtn.addEventListener('click', downloadStandaloneHtml);
+      }
+      if (quickDownloadBtn) {
+        quickDownloadBtn.addEventListener('click', downloadStandaloneHtml);
+      }
+
+      document.querySelectorAll('[data-quick-jump]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.quickJump || '';
+          if (target.startsWith('learning:')) {
+            state.mainTab = 'learning';
+            state.skill = target.split(':')[1] || 'speaking';
+          } else {
+            state.mainTab = target;
+          }
+          saveState();
+          syncTabsAndLevels();
+          if (state.mainTab === 'roadmap') {
+            renderRoadmapSection();
+          } else if (state.mainTab === 'aiagent') {
+            renderAiMessages();
+          } else if (state.mainTab === 'dictionary') {
+            renderDictionarySection();
+          }
+        });
+      });
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = () => {};
+      }
+    }
+
+    function renderAllLearningViews() {
+      syncTabsAndLevels();
+      renderDashboard();
+      renderSpeakingSection();
+      renderWritingSection();
+      renderReadingSection();
+      renderAiMessages();
+      renderDictionarySection();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        bindEvents();
+        renderAllLearningViews();
+        renderRoadmapSection();
+      } catch (err) {
+        console.error('Initialization error:', err);
+        showToast('حدث خطأ أثناء تهيئة الواجهة، تم الإبقاء على الوضع الآمن.', 'warn');
+      }
+    });
+  </script>
+</body>
+</html>
